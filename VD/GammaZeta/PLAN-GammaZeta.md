@@ -100,7 +100,7 @@ theorem exists_posLog_norm_riemannZeta_le :
 
 -- (T7) Lower bound for `ζ` in the left half-plane, uniform in the imaginary part.
 theorem rpow_mul_Gamma_mul_min_le_norm_riemannZeta {s : ℂ} (hs : s.re ≤ -1) :
-    (2 * π) ^ s.re * Real.Gamma (1 - s.re) * min 1 |s.im| ≤ 28 * ‖riemannZeta s‖
+    (2 * π) ^ s.re * Real.Gamma (1 - s.re) * min 1 |s.im| ≤ 48 * ‖riemannZeta s‖
 
 -- (T8) `ζ` is meromorphic with a single, simple pole.
 theorem meromorphic_riemannZeta : Meromorphic riemannZeta
@@ -109,7 +109,7 @@ theorem ValueDistribution.logCounting_riemannZeta_top {r : ℝ} (hr : 1 ≤ r) :
 
 -- (T9) Characteristic of `ζ`.
 theorem ValueDistribution.le_proximity_riemannZeta_top {r : ℝ} (hr : 1 ≤ r) :
-    r * Real.log r / π - 4 * r - 6 ≤ proximity riemannZeta ⊤ r
+    r * Real.log r / π - 4 * r - 7 ≤ proximity riemannZeta ⊤ r
 theorem ValueDistribution.exists_characteristic_riemannZeta_top_le :
     ∃ A, ∀ r : ℝ, 3 ≤ r → characteristic riemannZeta ⊤ r ≤ r * Real.log r / π + A * r
 theorem ValueDistribution.isEquivalent_characteristic_riemannZeta :
@@ -241,11 +241,43 @@ coefficient).
 
 ---
 
-## 3. Work package A — bounds for the Gamma function
+## 3. Work package A — bounds for the Gamma function ✅ **DONE** (2026-11-30)
 
 *File `VD/GammaZeta/GammaBounds.lean`. Special functions only, no value distribution theory.
 Mathlib target: new file `Mathlib/Analysis/SpecialFunctions/Gamma/Bounds.lean`. Independent of
 everything else; two pull requests (A1–A3, then A4–A5). About 350 lines.*
+
+*Implementation notes.* All statements below are proved exactly as planned, with the planned
+constants (340 lines including docstrings; warning-free under the Mathlib linters, `runLinter`
+passes, depends on Mathlib only). Additions and deviations:
+
+- *Extra public lemmas.* The logarithmic forms of A2, `Real.log_Gamma_le_mul_log` and
+  `Real.mul_log_sub_le_log_Gamma`, which are what A4 actually uses; and two elementary bounds
+  missing from Mathlib, `Real.cosh_le_exp_abs` (`cosh x ≤ exp |x|`) and
+  `Complex.norm_sin_le_exp_abs_im` (`‖sin z‖ ≤ exp |im z|`, from `Complex.two_sin`). The latter
+  is needed again in package D.
+- *A2, upper.* One application of `ConvexOn.slope_mono_adjacent` for `Real.convexOn_log_Gamma`
+  at `1 < x < x + 1`, as sketched. *Lower.* As sketched, with `setIntegral_mono_on`,
+  `setIntegral_mono_set` and `integral_exp_neg_Ioi`.
+- *A3.* The sequence comparison is stated multiplicatively,
+  `‖GammaSeq (x + tI) n‖ · GammaSeq y n ≤ ‖GammaSeq (y + tI) n‖ · GammaSeq x n` (private
+  lemma), which avoids dividing by `GammaSeq x n`; the factor inequality is checked after
+  squaring (`pow_le_pow_iff_left₀`, `Complex.norm_add_mul_I`). The limit is
+  `le_of_tendsto_of_tendsto` along `n > 0`. The critical-line identity uses `RCLike.mul_conj`.
+- *A4, lower.* The step `σ·log(r/σ) ≤ r/e` of the sketch is replaced by the cruder
+  `σ·log(r/σ) ≤ r − σ` (`Real.log_le_sub_one_of_pos`); the constants then add up to
+  `1 + 1 + π/2 < 4`, so the planned constant `4` survives.
+- *A5.* Two cases instead of three: `0 ≤ re s` through `Γ(s + 1) = s·Γ(s)` and A4 at `s + 1`,
+  `re s < 0` through the reflection formula. At the poles, `Γ s = 0` (Mathlib's junk value)
+  and the left side is `log⁺ 0 = 0`. In the reflection case `sin(πs) ≠ 0` follows from
+  `Γ(s) ≠ 0`, `Γ(1 − s) ≠ 0` and `Gamma_mul_Gamma_one_sub`. The estimate
+  `(1 − σ)·log ‖1 − s‖ ≤ (−σ)·log r + r + 1` uses `log(1 + r) − log r ≤ 1/r` and `−σ ≤ r`.
+- *Lean trivia.* `log⁺` needs `open scoped Real`; without it, `log⁺ ‖…‖` inside
+  `namespace Complex` parses as `Complex.log` followed by the lattice positive part and fails
+  with "failed to synthesize `PosPart (ℂ → ℂ)`". `GammaSeq` lives in
+  `Mathlib/Analysis/SpecialFunctions/Gamma/Beta.lean`, which `BohrMollerup.lean` does not
+  import. `Real.pi_gt_three` is in `Mathlib/Analysis/Real/Pi/Bounds.lean`, not imported;
+  `Real.one_le_pi_div_two` and `Real.pi_le_four` suffice.
 
 ```lean
 -- A1
@@ -296,7 +328,7 @@ suffice for every `O(r)` in this plan.
 
 ---
 
-## 4. Work package B — two circle averages, and `exp`
+## 4. Work package B — two circle averages, and `exp` ✅ **DONE** (2026-11-30)
 
 *File `VD/GammaZeta/CircleAverageHalfPlane.lean`. Mathlib targets:
 `Mathlib/MeasureTheory/Integral/CircleAverage.lean` (averages),
@@ -322,9 +354,33 @@ theorem ValueDistribution.characteristic_exp_top {r : ℝ} :
   `T(r, exp) = r / π`"); `δ(exp, 0) = δ(exp, ∞) = 1` follows from
   `deficiency_eq_one_of_logCounting_eq_zero` and should be added there.
 
+*Implementation notes (2026-11-30).* ✅ **DONE.** All four statements proved as planned (145
+lines; warning-free under the Mathlib linters, `runLinter` passes, depends on Mathlib only).
+Deviations from the sketches:
+
+- *Positive part of `re`.* `circleAverage_abs_radius` reduces to `|r|`, and
+  `circleAverage_eq_integral_add (-(π/2))` rotates the circle so that the real part becomes
+  `|r|·sin θ`. Then `∫₀^{2π} = ∫₀^π + ∫_π^{2π}` with `integral_sin` on the first piece; the
+  integrand vanishes on the second. No `|cos|`, no periodicity argument.
+- *Negative part of `re`.* No integral: `circleMap 0 (−r) θ = −circleMap 0 r θ`, so the
+  average of `max (−re z) 0` at radius `r` is that of `max (re z) 0` at radius `−r`.
+- *`log |im z|`.* No integral, and `integral_log_sin_zero_pi` is not used. On the circle of
+  radius `|r|`, `‖z − r‖·‖z + r‖ = 2|r|·|im z|` (checked after squaring, a one-line
+  `linear_combination`), hence `log |im z| = log ‖z − r‖ + log ‖z + r‖ − log |r| − log 2` at
+  *every* point of the circle, including `z = ±r`, where both sides vanish with Mathlib's
+  convention `log 0 = 0` (two-case check, so no codiscreteness argument). Both `±r` lie on the
+  circle, so `circleAverage_log_norm_sub_const_of_mem_closedBall` gives `log r` for each term;
+  circle integrability is `fun_prop`.
+- *(T3).* `logCounting exp ⊤ = 0` from `MeromorphicOn.AnalyticOnNhd.divisor_nonneg` (note the
+  namespace) for `analyticOnNhd_cexp`; `log⁺ (exp x) = max x 0` by `Real.posLog_apply` and
+  `Real.log_exp`.
+- *Deficiencies of `exp`.* Moved to package C: the file of package B depends on Mathlib only,
+  and importing `VD/SMT/Deficiency.lean` here (or this file there) would reverse the intended
+  dependency direction. The file of package C imports both.
+
 ---
 
-## 5. Work package C — the Nevanlinna functions of `Γ`
+## 5. Work package C — the Nevanlinna functions of `Γ` ✅ **DONE** (2026-11-30)
 
 *File `VD/GammaZeta/GammaCharacteristic.lean`. Depends on A, B; the deficiencies depend on
 `VD/SMT/Deficiency.lean`. Mathlib target: new file
@@ -339,6 +395,9 @@ theorem ValueDistribution.logCounting_Gamma_top_le {r : ℝ} (hr : 1 ≤ r) :
     logCounting Complex.Gamma ⊤ r ≤ 9 * r + 4
 theorem ValueDistribution.isBigO_characteristic_Gamma_sub :
     (fun r ↦ characteristic Complex.Gamma ⊤ r - r * Real.log r / π) =O[atTop] id
+-- moved here from package B
+theorem ValueDistribution.deficiency_exp_zero : deficiency Complex.exp 0 = 1
+theorem ValueDistribution.deficiency_exp_top : deficiency Complex.exp ⊤ = 1
 ```
 
 Proof sketches.
@@ -361,9 +420,27 @@ Proof sketches.
   `sum_deficiency_le` for `S = {0, ⊤, a}` and `deficiency_nonneg`. The transcendence hypothesis
   `log =o[atTop] characteristic Γ ⊤` comes from the equivalence in (T4).
 
+*Implementation notes (2026-11-30).* All statements proved as planned, with the planned
+constants, plus `deficiency_exp_zero` and `deficiency_exp_top` (moved here from B); 260 lines,
+warning-free, `runLinter` passes. Deviations:
+
+- *`T = m(·, 0)`.* The First Main Theorem is applied to `1/Γ`, not to `Γ`: the trailing
+  coefficient of `1/Γ` at `0` is `1`, by
+  `AnalyticAt.meromorphicTrailingCoeffAt_of_ne_zero_of_eq_nhdsNE`
+  with `n = 1`, `g = 1/Γ(· + 1)` and `Complex.one_div_Gamma_eq_self_mul_one_div_Gamma_add_one`,
+  which holds everywhere (no punctured neighborhood needed). No analysis of `Γ` near its pole.
+- *Asymptotics with main term `r·log r/π`.* Four public lemmas, reused in package E:
+  `tendsto_mul_log_div_pi_atTop`, `isLittleO_id_mul_log_div_pi`, `isLittleO_log_mul_log_div_pi`,
+  `isEquivalent_mul_log_div_pi_of_isBigO_sub`. Package E therefore imports C.
+- *Integrability.* Continuous minorants and majorants are made circle integrable through a
+  private wrapper around `ContinuousOn.circleIntegrable'`; `CircleIntegrable.const_smul` does
+  not unify with `fun z ↦ c • f z` in `rw`.
+- *Lean trivia.* `open Real` makes `Gamma` ambiguous; the file uses `open Real hiding Gamma`.
+  `AnalyticOnNhd.divisor_nonneg` lives in namespace `MeromorphicOn`.
+
 ---
 
-## 6. Work package D — growth of `ζ`
+## 6. Work package D — growth of `ζ` ✅ **DONE** (2026-11-30)
 
 *File `VD/GammaZeta/ZetaGrowth.lean`. Depends on A. Mathlib targets: D1 in
 `Mathlib/Analysis/MellinTransform.lean` and `Mathlib/NumberTheory/LSeries/AbstractFuncEq.lean`;
@@ -384,7 +461,7 @@ theorem exists_norm_completedRiemannZeta₀_le (a b : ℝ) :
 -- D2
 theorem norm_riemannZeta_sub_one_le {s : ℂ} (hs : 2 ≤ s.re) :
     ‖riemannZeta s - 1‖ ≤ 3 * 2 ^ (-s.re)
-theorem le_norm_riemannZeta_sub_one {s : ℂ} (hs : 5 ≤ s.re) :
+theorem le_norm_riemannZeta_sub_one {s : ℂ} (hs : 6 ≤ s.re) :
     2 ^ (-s.re) / 2 ≤ ‖riemannZeta s - 1‖
 -- D3 = (T6), D4 = (T7): see §1.
 -- D5
@@ -418,9 +495,37 @@ Proof sketches.
   factor of about `16` to spare (§12).
 - *D5.* `Γ(1 + x) ≥ (x/e)^x` by A2, so the function is at least `(x / (2πe))^x`.
 
+*Implementation notes (2026-11-30).* All statements proved, 470 lines, warning-free, `runLinter`
+passes. Changed statements:
+
+- *D2, lower bound:* `6 ≤ re s` instead of `5 ≤ re s`. Both bounds of D2 now come from one
+  private estimate `‖ζ(s) − 1 − 2^(−s)‖ ≤ 4·3^(−σ)` for `σ ≥ 2` (tail `Σ_{n≥3} n^(−σ)`, compared
+  termwise with `9·3^(−σ)/n²`, summed with `hasSum_zeta_two` and `π < 3.15`). The comparison
+  `4·3^(−σ) ≤ 2^(−σ)/2` needs `(3/2)^σ ≥ 8`, which fails at `σ = 5`. G only needs some `ρ`.
+- *D4 = (T7):* constant `48` instead of `28`. The proof does not estimate `φ(t)` separately on
+  `|t| ≤ 1` (that needed `cosh π < 11.6`, i.e. numerical bounds for `exp`). Instead
+  `sinh(u) = e^u·(1 − e^(−2u))/2 ≥ √cosh(2u)·(1 − e^(−2u))/2`, so the factors `√cosh(πt)` cancel
+  exactly, and `1 − e^(−π|t|) ≥ π|t|/(1 + π|t|) ≥ (3/4)·min 1 |t|` (from `1 + x ≤ eˣ`, `π > 3`).
+  The constant is `32π/3 ≤ 48`.
+- *New public lemmas.* `norm_riemannZeta_mem_Icc` (`1/4 ≤ ‖ζ s‖ ≤ 7/4` for `2 ≤ re s`), used in
+  D3, D4, E. In package A: `Complex.norm_cos_le_exp_abs_im`, `Complex.abs_sinh_im_le_norm_sin`
+  (`|sinh (im z)| ≤ ‖sin z‖`, via `‖sin z‖² = sin² x + sinh² y`), and
+  `Complex.one_sub_re_mul_log_norm_one_sub_le`, the estimate
+  `(1 − σ)·log ‖1 − s‖ ≤ (−σ)·log ‖s‖ + ‖s‖ + 1`, factored out of A5 (whose proof now uses it).
+- *D1.* `WeakFEPair.exists_norm_Λ₀_le` needs no `CompleteSpace`. `completedRiemannZeta₀ s` is
+  `(hurwitzEvenFEPair 0).Λ₀ (s / 2) / 2` by `rfl`.
+- *D3.* Constant `A = log⁺((|C| + 1)·π) + 10`, where `C` bounds `Λ₀` on `−1 ≤ σ ≤ 2`. All three
+  regions bound `‖ζ‖` by a product first and then use `Real.posLog_mul`; no logarithm of a
+  possibly vanishing factor is taken.
+- *D5.* Through `log`: `log((2π)^(−x)·Γ(1 + x)) ≥ x` for `x ≥ 2π·e³`, from
+  `Real.mul_log_sub_le_log_Gamma` at `1 + x`.
+- *Lean trivia.* `Real.posLog_le_posLog` takes `-1 ≤ x`, not `0 ≤ x`; `Real.posLog_eq_log`
+  rewrites the first `log⁺` it finds, so pass `(x := …)`. Numerals in rpow inequalities need
+  type ascriptions (`(4 : ℝ) * (3 : ℝ) ^ (-σ)`), else `HPow ℕ ℝ ℕ`.
+
 ---
 
-## 7. Work package E — the Nevanlinna functions of `ζ`
+## 7. Work package E — the Nevanlinna functions of `ζ` ✅ **DONE** (2026-11-30)
 
 *File `VD/GammaZeta/ZetaCharacteristic.lean`. Depends on A, B, D. Mathlib targets:
 `meromorphic_riemannZeta` and the order at `1` next to `Meromorphic.Gamma` in
@@ -452,6 +557,24 @@ Proof sketches.
   `r·log r/π − 4r − 5 − log 2`.
 - *`δ(ζ, ∞) = 1`.* `N(r, ζ) / T(r, ζ) = log r / T(r, ζ) → 0`.
 - *Zeros.* `N(r, ζ, 0) ≤ T(r, ζ⁻¹) = T(r, ζ) + O(1)`.
+
+*Implementation notes (2026-11-30).* All statements proved, 300 lines, warning-free,
+`runLinter` passes. Changed statement: `le_proximity_riemannZeta_top` has `− 7` instead of
+`− 6`. Deviations:
+
+- *Minorant.* `h(z) = log r · max (−re z) 0 − (4r + 6 + log r) + log |im z|`, with
+  `log |im z|` rather than `log(|im z|/r)`, so that its average is B's
+  `circleAverage_log_abs_im`; its integrability is the new public lemma
+  `Real.circleIntegrable_log_abs_im` in package B (on the circle `|im z| = ‖(z − r)(z + r)/(2r)‖`,
+  then `circleIntegrable_congr`). Constants: `log Γ(1 + a) ≥ a·log r − r − 1` (sharper than the
+  sketch: the terms `±a` cancel), `log 2π ≤ 3`, `log 48 ≤ 5` (both from `Real.log_two_lt_d9`).
+- *Codiscreteness.* Only `z = −r` must be excluded (`compl_singleton_mem_codiscreteWithin`); at
+  `z = r` the minorant is negative. On `σ ≤ −1`, `z ≠ −r` forces `im z ≠ 0`.
+- *Poles.* `(divisor ζ univ)⁻ = Function.locallyFinsuppWithin.single 1 1`, then
+  `logCounting_single_eq_log_sub_const`; meromorphy at `1` by `MeromorphicAt.congr` with
+  `(s − 1)⁻¹ · riemannZeta₁ s`.
+- *Zeros.* With `characteristic_sub_characteristic_inv_le` and `logCounting_le_characteristic`
+  (`VD/LLD/LogDerivEstimates.lean`).
 
 ---
 
@@ -531,9 +654,9 @@ theorem volume_setOf_abs_sin_lt_le {ε : ℝ} (hε : 0 ≤ ε) :
 Proof sketches.
 
 - *G1, right.* For `a ≠ 1`: `‖ζ(s) − a‖ ≥ ‖1 − a‖ − 3·2^(−σ) ≥ ‖1 − a‖/2` for large `σ` (D2). For
-  `a = 1`: the second statement of D2, with `c = 1/2`, `ρ = 5`. The factor `2^(−σ)` is needed
+  `a = 1`: the second statement of D2, with `c = 1/2`, `ρ = 6`. The factor `2^(−σ)` is needed
   for `a = 1` only.
-- *G1, left.* (T7) with `|t| ≥ 1` gives `‖ζ(s)‖ ≥ (2π)^σ·Γ(1 − σ)/28`, which tends to infinity as
+- *G1, left.* (T7) with `|t| ≥ 1` gives `‖ζ(s)‖ ≥ (2π)^σ·Γ(1 − σ)/48`, which tends to infinity as
   `σ → −∞` by D5; choose `ρ` such that it exceeds `‖a‖ + 1`.
 - *G2.* `|cos θ| ≥ (2/π)·dist(θ, π/2 + πℤ)` (`Real.mul_le_sin`), so the set lies in two
   intervals of length `π·ε` (three pieces inside `Ioc 0 (2π)` for `sin`).
@@ -567,7 +690,8 @@ not deficient, but it is distinguished at second order.
    (T12) by a standard Tauberian step (monotonicity of `n`); error term `O(r·√(log r))`.
 3. **Dirichlet `L`-functions.** For primitive `χ` the same proof gives
    `T(r, L(χ, ·)) = (r/π)·log r + O(r)`, from
-   `DirichletCharacter.IsPrimitive.completedLFunction_one_sub` and D1 for the corresponding `WeakFEPair`. Dedekind zeta functions and the Selberg class
+   `DirichletCharacter.IsPrimitive.completedLFunction_one_sub` and D1 for the corresponding
+   `WeakFEPair`. Dedekind zeta functions and the Selberg class
    (degree `d`: main term `(d/π)·r·log r`, Steuding Thm 7.9) have no base in Mathlib.
 4. **The `a`-points of `Γ`.** `N(r, Γ, a) ~ (r/π)·log r` for `a ≠ 0` needs
    `m(r, 1/(Γ − a)) = o(r log r)`, which is (T5) plus the First Main Theorem only up to
