@@ -312,17 +312,14 @@ theorem MeromorphicOn.logDeriv_eventuallyEq_circleAverage_sub_finsum {f : ℂ �
       = ∑ v ∈ h₃f.toFinset, (divisor f (sphere 0 R) v) • (w - v)⁻¹ := by
     have hsub₃ : (Function.support fun v ↦ (divisor f (sphere 0 R) v) • logDeriv (· - v) w)
         ⊆ ↑h₃f.toFinset := by
-      intro v hv
       rw [Finite.coe_toFinset]
-      exact mem_support.2 fun h₀ ↦ (mem_support.1 hv) (by simp [h₀])
+      exact fun v hv ↦ mem_support.2 fun h₀ ↦ (mem_support.1 hv) (by simp [h₀])
     rw [finsum_eq_sum_of_support_subset _ hsub₃]
     exact Finset.sum_congr rfl fun v _ ↦ by rw [logDeriv_id_sub_const]
   change logDeriv f w
       = circleAverage (fun ζ ↦ derivHerglotzRieszKernel 0 w ζ • (Real.log ‖f ζ‖ : ℂ)) 0 R
         - ∑ᶠ a, (divisor f (ball 0 R) a) • logDeriv (canonicalFactor R a) w
-  rw [hw₀, hw₁]
-  simp only [Pi.add_apply]
-  rw [hw₂', hw₃', hs₁, hs₂, key w hw]
+  rw [hw₀, hw₁, Pi.add_apply, Pi.add_apply, hw₂', hw₃', hs₁, hs₂, key w hw]
   ring
 
 /-!
