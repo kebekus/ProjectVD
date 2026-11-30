@@ -9,6 +9,13 @@ public import VD.AlgebraicDependence.MonicRelation
 public import VD.AlgebraicDependence.PolynomialCharacteristic
 public import VD.AlgebraicDependence.RationalCharacteristic
 public import VD.Field.MeromorphicFunctionFieldAPI
+public import VD.GammaZeta.CircleAverageHalfPlane
+public import VD.GammaZeta.GammaBounds
+public import VD.GammaZeta.GammaCharacteristic
+public import VD.GammaZeta.SmallArcs
+public import VD.GammaZeta.ZetaCharacteristic
+public import VD.GammaZeta.ZetaGrowth
+public import VD.GammaZeta.ZetaValues
 public import VD.LLD.LogDerivEstimates
 public import VD.LLD.LogDerivLemma
 public import VD.LLD.LogDerivTwoRadius
