@@ -220,7 +220,7 @@ theorem ValueDistribution.deficiency_riemannZeta_coe (a : ℂ) :
 | First Main Theorem | `characteristic_sub_characteristic_inv_of_ne_zero` (`= log ‖trailing coefficient‖`), `characteristic_sub_characteristic_inv_le`, `abs_characteristic_sub_characteristic_shift_le`, `proximity_inv`, `logCounting_inv`, `characteristic_monotoneOn`, `logCounting_isBigO_one_iff_analyticOnNhd` |
 | Counting | `Function.locallyFinsuppWithin.sum_toClosedBall_le_logCounting` (`n(ρ)·log(r/ρ) ≤ N(r)`), `finsum_abs_divisor_ball_mul_log_le` (`VD/LLD/LogDerivEstimates.lean`) |
 | Poisson–Jensen | `MeromorphicOn.log_norm_meromorphicTrailingCoeffAt`, `Complex.canonicalFactor`, `re_herglotzRieszKernel_le` (kernel `≤ (R + r)/(R − r)`), `one_lt_norm_canonicalFactor` (`VD/MathlibSubmitted/CanonicalFactor.lean`) |
-| Circle averages | `circleAverage_mono`, `circleAverage_mono_codiscreteWithin`, `circleAverage_norm_sub_const_rpow_le` (`VD/MathlibSubmitted/CircleAverageEstimates.lean`), `Real.circleAverage_posLog_le_posLog_circleAverage` (`VD/MathlibSubmitted/JensenInequality.lean`) |
+| Circle averages | `circleAverage_mono`, `circleAverage_mono_codiscreteWithin`, `circleAverage_norm_sub_const_rpow_le` (`VD/MathlibSubmitted/CircleAverageEstimates.lean`), `Real.circleAverage_posLog_le_posLog_circleAverage` (Mathlib, `Analysis/Complex/ValueDistribution/LogDerivLemma.lean`) |
 | Deficiency | `deficiency`, `deficiency_nonneg`, `deficiency_eq_one_sub_limsup`, `deficiency_eq_one_of_logCounting_eq_zero`, `sum_deficiency_le` (`VD/SMT/Deficiency.lean`, `VD/MathlibSubmitted/BasicDeficiency.lean`) |
 
 ### Missing (= the actual work)

@@ -34,7 +34,6 @@ public import VD.MathlibSubmitted.CodiscreteWithinNeBot
 public import VD.MathlibSubmitted.DivisorDeriv
 public import VD.MathlibSubmitted.DivisorEstimates
 public import VD.MathlibSubmitted.GermAlgebra
-public import VD.MathlibSubmitted.JensenInequality
 public import VD.MathlibSubmitted.MeromorphicFunctionField
 public import VD.MathlibSubmitted.MeromorphicGermZero
 public import VD.MathlibSubmitted.PointwiseEstimates

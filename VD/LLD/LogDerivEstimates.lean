@@ -6,9 +6,9 @@ Authors: Stefan Kebekus
 module
 
 public import Mathlib.Analysis.Complex.ValueDistribution.CharacteristicFunction
+public import Mathlib.Analysis.Complex.ValueDistribution.LogDerivLemma
 public import Mathlib.Analysis.MeanInequalitiesPow
 public import VD.MathlibSubmitted.CircleAverageEstimates
-public import VD.MathlibSubmitted.JensenInequality
 
 /-!
 # Estimates for the Two-Radius Bound — LLD work package C4, general part
@@ -52,9 +52,6 @@ the Logarithmic Derivative (`VD/LLD/LogDerivTwoRadius.lean`) rests. None of them
   `sum_toClosedBall_le_logCounting`.
 - `circleAverage_posLog_norm_le_of_le_add_sum_inv_norm_sub` → the file of the Lemma on the
   Logarithmic Derivative, `Mathlib/Analysis/Complex/ValueDistribution/LogDerivLemma.lean`.
-
-The private lemma `circleIntegrable_posLog_comp` duplicates a private lemma of
-`VD/MathlibSubmitted/JensenInequality.lean` (C1, in review); expose it there once that PR is merged.
 -/
 
 @[expose] public section
@@ -83,16 +80,6 @@ theorem circleAverage_mono_codiscreteWithin {f₁ f₂ : ℂ → ℝ} {c : ℂ} 
   exact intervalIntegral.integral_mono_ae_restrict (by positivity) hf₁ hf₂
     (ae_restrict_le_codiscreteWithin measurableSet_Icc
       (codiscreteWithin_mono (subset_univ _) (circleMap_preimage_codiscrete hR h)))
-
--- Duplicate of a private lemma in `VD/MathlibSubmitted/JensenInequality.lean`; expose it there
--- once that PR is merged.
-private lemma circleIntegrable_posLog_comp {u : ℂ → ℝ} {r : ℝ} (hu : CircleIntegrable u 0 r) :
-    CircleIntegrable (fun w ↦ log⁺ (u w)) 0 r := by
-  refine IntervalIntegrable.mono_fun hu.abs ?_ ?_
-  · exact continuous_posLog.comp_aestronglyMeasurable
-      (intervalIntegrable_iff.1 hu).aestronglyMeasurable
-  · filter_upwards with θ
-    simpa [abs_of_nonneg posLog_nonneg] using posLog_le_abs _
 
 /-!
 ## Value Distribution: Elementary Comparisons
@@ -247,8 +234,7 @@ theorem circleAverage_posLog_norm_le_of_le_add_sum_inv_norm_sub {E : Type*}
   have int_g : CircleIntegrable g 0 r := by
     rw [hg_def]
     exact (circleIntegrable_const _ _ _).add (CircleIntegrable.sum _ int_terms)
-  have int_posLog_g : CircleIntegrable (fun w ↦ log⁺ (g w)) 0 r :=
-    circleIntegrable_posLog_comp int_g
+  have int_posLog_g : CircleIntegrable (fun w ↦ log⁺ (g w)) 0 r := int_g.posLog_comp
   -- Step 3: integrate the pointwise bound
   have step3 : circleAverage (fun w ↦ log⁺ ‖F w‖) 0 r
       ≤ 2 * circleAverage (fun w ↦ log⁺ (g w)) 0 r := by

@@ -396,7 +396,7 @@ Difficulty: B6 medium-high (bookkeeping), everything else low-medium.
 
 ## 5. Work package C — circle-average estimates and the two-radius bound (T1)
 
-**✅ C1–C3 DONE (2026-07-07).** C1 lives in `VD/MathlibSubmitted/JensenInequality.lean`, C2 in
+**✅ C1–C3 DONE (2026-07-07).** C1 is merged into Mathlib (`Analysis/Complex/ValueDistribution/LogDerivLemma.lean`), C2 in
 `VD/LLD/CircleAverageEstimates.lean` (rewritten 2026-09-18 against existing Mathlib API), C3 has
 been upstreamed. The chord lemmas underlying C2 were submitted on 2026-09-20 as PR #43958 and have
 been merged into Mathlib (2026-11). Deviations from the sketches below:
@@ -626,7 +626,7 @@ one local file per future Mathlib target:
 | 5 | `PoissonSchwarzDeriv.lean` ✅ | `Analysis/Complex/JensenFormula.lean` (extend), with the kernel going to `Analysis/Complex/Poisson.lean` and one lemma each to `Analysis/Complex/AbsMax.lean` and `MeasureTheory/Integral/CircleIntegral.lean`; see the file's upstreaming plan | B4 (done, PR-ready) | 4, **Poisson–Jensen chain** |
 | 5a | `MathlibSubmitted/CanonicalFactor.lean` 🚀 | `Analysis/Complex/CanonicalDecomposition.lean` (extend) | B5: `logDeriv` of the canonical factor and its norm bound, plus `one_lt_norm_canonicalFactor`, **submitted as PR #43985 (draft)** | — |
 | 6 | `PoissonJensenDeriv.lean` ✅ | `Analysis/Complex/PoissonJensenDeriv.lean` | B6 + the pointwise estimate `MeromorphicOn.eventually_norm_logDeriv_le` (done) | 1, 5 |
-| 7 | `CircleAverageEstimates.lean` ✅ | new file `Analysis/SpecialFunctions/Integrals/CircleAverageRpow.lean`; `circleIntegrable_iff_intervalIntegrable_add` goes to `MeasureTheory/Integral/CircleIntegral.lean` | C2 (done; C1 is in `MathlibSubmitted/JensenInequality.lean`) | — |
+| 7 | `CircleAverageEstimates.lean` ✅ | new file `Analysis/SpecialFunctions/Integrals/CircleAverageRpow.lean`; `circleIntegrable_iff_intervalIntegrable_add` goes to `MeasureTheory/Integral/CircleIntegral.lean` | C2 (done; C1 is merged into Mathlib, `LogDerivLemma.lean`) | — |
 | 7a | *(merged)* | `Analysis/SpecialFunctions/Complex/CircleMap.lean` (extend) | chord lemmas for `circleMap` (PR #43958, in Mathlib) | — |
 | 8 | *(merged)* | `…/ValueDistribution/LogCounting/Basic.lean` (extend) | C3 (done, in Mathlib) | — |
 | 8a | `LogDerivEstimates.lean` ✅ | several; see the file's upstreaming notes | C4, general part (done): `rpow` subadditivity, circle-average monotonicity modulo discrete sets, VD comparison lemmas, zero/pole count in a ball, the exponent-`1/2` trick | 7, C1 |
