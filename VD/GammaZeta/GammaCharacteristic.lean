@@ -225,14 +225,14 @@ theorem deficiency_Gamma_top : deficiency Complex.Gamma ⊤ = 1 := by
   rw [this.limsup_eq, sub_zero]
 
 /-- All values other than `0` and `∞` have deficiency zero for the Gamma function. -/
-theorem deficiency_Gamma_coe {a : ℂ} (ha : a ≠ 0) : deficiency Complex.Gamma a = 0 := by
-  have hlog : Real.log =o[atTop] characteristic Complex.Gamma ⊤ :=
+theorem deficiency_Gamma_coe {a : ℂ} (ha : a ≠ 0) : deficiency Gamma a = 0 := by
+  have hlog : Real.log =o[atTop] characteristic Gamma ⊤ :=
     isLittleO_log_mul_log_div_pi.trans_isBigO isEquivalent_characteristic_Gamma.symm.isBigO
   have h := sum_deficiency_le Meromorphic.Gamma hlog {0, ⊤, (a : WithTop ℂ)}
   have h₀ : (a : WithTop ℂ) ≠ 0 := by exact_mod_cast ha
   rw [Finset.sum_insert (by simp [h₀.symm]), Finset.sum_pair WithTop.top_ne_coe,
     deficiency_Gamma_zero, deficiency_Gamma_top] at h
-  linarith [deficiency_nonneg (a := (a : WithTop ℂ)) Meromorphic.Gamma tendsto_characteristic_Gamma]
+  linarith [deficiency_nonneg (a := a) (f := Gamma)]
 
 /-!
 ## The Deficiencies of the Exponential Function

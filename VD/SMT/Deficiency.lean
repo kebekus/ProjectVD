@@ -6,8 +6,8 @@ Authors: Stefan Kebekus
 module
 
 public import Mathlib.Topology.Algebra.Order.LiminfLimsup
+public import Mathlib.Analysis.Complex.ValueDistribution.Deficiency.Basic
 public import VD.MathlibPending.BoundednessCharacteristic
-public import VD.MathlibSubmitted.BasicDeficiency
 public import VD.SMT.SecondMainTheorem
 
 /-!
@@ -89,18 +89,6 @@ Boundedness of the quotients that define the deficiencies is obtained from the b
 of `VD/SMT/Deficiency/Basic.lean`, through `div_isBoundedUnder_of_isBigO` and
 `isBoundedUnder_le_abs`.
 -/
-
-/--
-The Nevanlinna deficiency is nonnegative for functions with unbounded characteristic.
--/
-theorem deficiency_nonneg (hf : Meromorphic f)
-    (hT : Tendsto (characteristic f ⊤) atTop atTop) :
-    0 ≤ deficiency f a := by
-  apply le_liminf_of_le
-  · exact (isBoundedUnder_le_abs.1 (div_isBoundedUnder_of_isBigO
-      (isBigO_proximity_characteristic_top hf hT))).1.isCoboundedUnder_ge
-  · filter_upwards [eventually_ge_atTop 1] with r hr
-      using div_nonneg (proximity_nonneg r) (characteristic_nonneg hr)
 
 /--
 **First Main Theorem bridge**: for functions with unbounded characteristic, the Nevanlinna
@@ -186,21 +174,7 @@ it dominates the Nevanlinna deficiency.
 theorem truncatedDeficiency_nonneg (hf : Meromorphic f)
     (hT : Tendsto (characteristic f ⊤) atTop atTop) :
     0 ≤ truncatedDeficiency f a :=
-  (deficiency_nonneg hf hT).trans (deficiency_le_truncatedDeficiency hf hT)
-
-/--
-The truncated deficiency is at most one for functions with unbounded characteristic.
--/
-theorem truncatedDeficiency_le_one (hf : Meromorphic f)
-    (hT : Tendsto (characteristic f ⊤) atTop atTop) :
-    truncatedDeficiency f a ≤ 1 := by
-  rw [truncatedDeficiency, sub_le_self_iff]
-  apply le_limsup_of_frequently_le
-  · apply Eventually.frequently
-    filter_upwards [eventually_ge_atTop 1] with r hr
-      using div_nonneg (truncatedLogCounting_nonneg hr) (characteristic_nonneg hr)
-  · exact (isBoundedUnder_le_abs.1 (div_isBoundedUnder_of_isBigO
-      (isBigO_truncatedLogCounting_characteristic_top hf hT))).1
+  deficiency_nonneg.trans (deficiency_le_truncatedDeficiency hf hT)
 
 /--
 Values whose logarithmic counting function vanishes — in particular, omitted values —

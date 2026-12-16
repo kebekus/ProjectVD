@@ -5,7 +5,6 @@ Authors: Stefan Kebekus
 -/
 module
 
-public import VD.MathlibSubmitted.BasicDeficiency
 public import VD.SMT.SecondMainTheoremRamification
 
 /-!
