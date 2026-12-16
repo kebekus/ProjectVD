@@ -33,8 +33,9 @@ UPSTREAMING INSTRUCTIONS (delete this comment when copying)
 Main file of the PR "field of meromorphic functions". The PR has three parts:
 
 1. `VD/Field/GermAlgebra.lean` → new file `Mathlib/Order/Filter/Germ/Algebra.lean`;
-2. `VD/Field/CodiscreteWithinNeBot.lean` → four lemmas, inserted into
-   `Mathlib/Topology/DiscreteSubset.lean` and `Mathlib/Topology/Perfect.lean`;
+2. `VD/Field/CodiscreteWithinNeBot.lean` → two lemmas, inserted into
+   `Mathlib/Topology/Perfect.lean` (the two further lemmas for
+   `Mathlib/Topology/DiscreteSubset.lean` were merged as #47408);
 3. this file → new file `Mathlib/Analysis/Meromorphic/FunctionField.lean`.
 
 Details for parts 1 and 2 are in the respective files.
