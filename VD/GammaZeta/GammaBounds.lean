@@ -115,8 +115,7 @@ theorem Real.cosh_le_exp_abs (x : ℝ) : Real.cosh x ≤ Real.exp |x| := by
   have h₂ := Real.exp_le_exp.2 (neg_le_abs x)
   linarith
 
-/-- The complex sine is bounded by the exponential of the absolute value of the imaginary
-part. -/
+/-- The complex sine is bounded by the exponential of the absolute value of the imaginary part. -/
 theorem Complex.norm_sin_le_exp_abs_im (z : ℂ) : ‖Complex.sin z‖ ≤ Real.exp |z.im| := by
   have h : Complex.sin z = (Complex.exp (-z * I) - Complex.exp (z * I)) * I / 2 := by
     rw [← two_sin]
@@ -129,8 +128,7 @@ theorem Complex.norm_sin_le_exp_abs_im (z : ℂ) : ‖Complex.sin z‖ ≤ Real.
   have h₂ := Real.exp_le_exp.2 (neg_le_abs z.im)
   linarith
 
-/-- The complex cosine is bounded by the exponential of the absolute value of the imaginary
-part. -/
+/-- The complex cosine is bounded by the exponential of the absolute value of the imaginary part. -/
 theorem Complex.norm_cos_le_exp_abs_im (z : ℂ) : ‖Complex.cos z‖ ≤ Real.exp |z.im| := by
   simpa [Complex.sin_add_pi_div_two] using Complex.norm_sin_le_exp_abs_im (z + π / 2)
 
