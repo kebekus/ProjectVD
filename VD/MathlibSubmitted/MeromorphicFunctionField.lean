@@ -6,8 +6,7 @@ Authors: Stefan Kebekus
 module
 
 public import Mathlib.Analysis.Meromorphic.Order
-public import VD.MathlibSubmitted.CodiscreteWithinNeBot
-public import VD.MathlibSubmitted.GermAlgebra
+public import Mathlib.Order.Filter.Germ.Algebra
 
 /-!
 # The Field of Meromorphic Functions on a Connected Set
