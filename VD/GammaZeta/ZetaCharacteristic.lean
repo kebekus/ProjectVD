@@ -8,7 +8,6 @@ module
 public import Mathlib.NumberTheory.Harmonic.ZetaAsymp
 public import VD.GammaZeta.GammaCharacteristic
 public import VD.GammaZeta.ZetaGrowth
-public import VD.LLD.LogDerivEstimates
 
 /-!
 # The Nevanlinna Functions of the Riemann Zeta Function
