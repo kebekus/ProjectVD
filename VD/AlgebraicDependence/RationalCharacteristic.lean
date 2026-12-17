@@ -79,20 +79,15 @@ theorem out_monic (a : functionRing 𝕜 𝕜 U) (c : ℕ → functionRing 𝕜 
     out (a ^ p + ∑ j ∈ range p, c j * a ^ j)
       =ᶠ[codiscreteWithin U] out a ^ p + ∑ j ∈ range p, out (c j) * out a ^ j :=
   (out_add _ _).trans ((out_pow a p).add ((out_sum _ _).trans
-    (EventuallyEq.finset_sum fun j _ ↦ (out_mul _ _).trans
+    (eventuallyEq_sum fun j _ ↦ (out_mul _ _).trans
       ((EventuallyEq.refl _ _).mul (out_pow a j)))))
 
 /-- The chosen representative of a polynomial expression agrees with the polynomial
 expression in the chosen representatives along `codiscreteWithin U`. -/
 theorem out_sum_mul_pow (a : functionRing 𝕜 𝕜 U) (c : ℕ → functionRing 𝕜 𝕜 U) (s : Finset ℕ) :
     out (∑ j ∈ s, c j * a ^ j) =ᶠ[codiscreteWithin U] ∑ j ∈ s, out (c j) * out a ^ j :=
-  (out_sum _ _).trans (EventuallyEq.finset_sum fun j _ ↦ (out_mul _ _).trans
+  (out_sum _ _).trans (eventuallyEq_sum fun j _ ↦ (out_mul _ _).trans
     ((EventuallyEq.refl _ _).mul (out_pow a j)))
-
-theorem out_div (a b : functionRing 𝕜 𝕜 U) : out (a / b) =ᶠ[codiscreteWithin U] out a / out b := by
-  rw [FunctionRing.div_eq_mul_inv]
-  filter_upwards [out_mul a b⁻¹, out_inv b] with z h₁ h₂
-  rw [h₁, Pi.mul_apply, h₂, Pi.inv_apply, Pi.div_apply, div_eq_mul_inv]
 
 end Representatives
 

@@ -127,7 +127,7 @@ theorem out_aeval_eventuallyEq (hG : IsGrowthClass l G) (a : functionRing ℂ �
       ∑ j ∈ range (P.natDegree + 1), out (P.coeff j : functionRing ℂ ℂ univ) * out a ^ j := by
   rw [aeval_eq_sum_range]
   simp only [Algebra.smul_def, IntermediateField.algebraMap_apply]
-  exact (out_sum _ _).trans (EventuallyEq.finset_sum fun j _ ↦
+  exact (out_sum _ _).trans (eventuallyEq_sum fun j _ ↦
     (out_mul _ _).trans ((EventuallyEq.refl _ _).mul (out_pow a j)))
 
 /-- The upper bound of the polynomial Valiron–Mohon'ko identity (D1, transported to `K`):
@@ -154,7 +154,7 @@ theorem exists_abs_characteristic_aeval_sub_le (hG : IsGrowthClass l G) (a : fun
   have hd : ¬ out (P.coeff P.natDegree : functionRing ℂ ℂ univ) =ᶠ[codiscrete ℂ] 0 := by
     intro h
     have : (P.coeff P.natDegree : functionRing ℂ ℂ univ) = 0 :=
-      eq_zero_iff_out_eventuallyEq_zero.2 h
+      out_eventuallyEq_zero_iff.1 h
     exact hP (leadingCoeff_eq_zero.1 (ZeroMemClass.coe_eq_zero.1 this))
   obtain ⟨u, hu, hu'⟩ := ValueDistribution.exists_abs_characteristic_polynomial_sub_mem hG
     (meromorphic_out a) (fun j ↦ meromorphic_out (P.coeff j : functionRing ℂ ℂ univ))

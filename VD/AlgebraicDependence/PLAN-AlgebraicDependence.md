@@ -94,7 +94,7 @@ theorem ValueDistribution.proximity_zero_le_of_eq_zero {f : ℂ → ℂ} {a : �
     proximity f 0 r ≤ proximity (a 0) 0 r + ∑ j ∈ Ico 1 (d + 1), proximity (a j) ⊤ r + log d
 ```
 
-*Level of `K`* (`K := MeromorphicOn.functionRing ℂ ℂ univ`, a field by `VD/Field/MeromorphicFunctionField.lean`;
+*Level of `K`* (`K := MeromorphicOn.functionRing ℂ ℂ univ`, a field by Mathlib's `Analysis/Meromorphic/FunctionField.lean`;
 `characteristic : K → ℝ → ℝ` from package F1; growth classes `G` and growth fields
 `growthField hG : IntermediateField ℂ K` from package F2):
 
@@ -446,7 +446,7 @@ argument was dropped; (ii) T2 does need the codiscrete-monotonicity lemma
 relation *at the point*), so the file imports `VD/LLD/LogDerivEstimates.lean`; the alternative
 of deriving T2 from T1 with `g = 0` would only give the constant `log (2d)`; (iii) T2 also
 needs `d ≠ 0`, which follows from the relation because `codiscrete ℂ` is `NeBot`
-(`IsPreconnected.codiscreteWithin_neBot` from `VD/Field/CodiscreteWithinNeBot.lean`) — for
+(`IsPreconnected.codiscreteWithin_neBot`, in Mathlib) — for
 `d = 0` the hypothesis reads `1 =ᶠ 0`. Lean trivia: all circle-average algebra is done with the
 `Pi`-forms `(d : ℝ) • F`, `F + G`, `∑ j, F j` (so that `circleAverage_smul/_add/_sum` rewrite
 syntactically), and pointwise evaluation is restored with `Pi.add_apply`, `Pi.smul_apply`,
@@ -666,11 +666,11 @@ target: follows the field of meromorphic functions upstream (not before `VD/Fiel
 
 *Implementation notes.* F0–F5 are proved as planned (~190 lines in `FunctionRingCharacteristic.lean`,
 ~210 lines in `GrowthField.lean`, plus ~60 lines of representative lemmas added to
-`VD/Field/MeromorphicFunctionFieldAPI.lean`; all warning-free). The "`out` of the operation `=ᶠ` operation of
+`VD/Field/FunctionFieldRepresentatives.lean`; all warning-free). The "`out` of the operation `=ᶠ` operation of
 the `out`s" helpers are public lemmas in the API of `functionRing`: `out_zero`, `out_one`, `out_add`,
 `out_neg`, `out_mul`, `out_pow`, `out_inv`, `out_sum`, `out_algebraMap`, each a one-liner
-`(out_eventuallyEq (by simp)).symm`, plus `eq_zero_iff_out_eventuallyEq_zero` and the general
-`Filter.EventuallyEq.finset_sum` (Mathlib does not have it). With these, every F1 lemma is
+`out_eventuallyEq (by simp)`, plus `out_eventuallyEq_zero_iff`; finite sums use Mathlib's
+`eventuallyEq_sum`. With these, every F1 lemma is
 `rw [characteristic, characteristic_congr_codiscrete (out_* …)]` followed by the function-level
 lemma. Deviations and findings:
 
@@ -692,7 +692,7 @@ lemma. Deviations and findings:
 5. **F5 additionally provides the hypothesis-free upper bound** `characteristic_aeval_le`
    (D1 at the level of `K`, for all `1 ≤ r`), which G1 will use. The nonvanishing of the leading
    coefficient is `leadingCoeff_eq_zero` + `ZeroMemClass.coe_eq_zero` +
-   `eq_zero_iff_out_eventuallyEq_zero`. `aeval_eq_sum_range` + `Algebra.smul_def` +
+   `out_eventuallyEq_zero_iff`. `aeval_eq_sum_range` + `Algebra.smul_def` +
    `IntermediateField.algebraMap_apply` turn `aeval a P` into the `range`-sum.
 6. **`smallFunctions`** is defined in the hypothesis-argument form, for any `l ≤ atTop` and
    `Tendsto (characteristic f) l atTop` (so both `atTop`, via
@@ -715,7 +715,7 @@ instance [Nontrivial α] : Fact (univ : Set α).Nontrivial
 -- `FunctionRingCharacteristic.lean` adds a concrete `Fact (IsPreconnected (univ : Set ℂ))`
 -- instance for performance (avoids a defeq timeout in `RationalCharacteristic.lean`).
 def Meromorphic.toFunctionRing (hf : Meromorphic f) : functionRing 𝕜 𝕜' univ :=
-  FunctionRing.mk hf.meromorphicOn
+  hf.meromorphicOn.toFunctionRing
 ```
 
 ### F1. The characteristic on `K`
@@ -1037,7 +1037,8 @@ Mathlib PRs, in order:
 4. B2 → `Analysis/Meromorphic/Divisor.lean`. 🚀 Part of **PR #44629** (see item 1).
 5. C + D → new `ValueDistribution/AlgebraicDependence.lean` (T1, T2, T3). The citable core.
 6. E → new `ValueDistribution/Clunie.lean`.
-7. F, G, B3: after `VD/Field/` is upstream (separate track; the field of meromorphic functions is the
+7. F, G, B3: after `VD/Field/` is upstream (separate track; the field itself is in Mathlib since
+   2026-12-17, PR #46392, and `FunctionFieldRepresentatives.lean` is ✅ PR-ready; the field of meromorphic functions is the
    prerequisite for everything that mentions "field"). G2 (`BezoutEstimate.lean`, ✅ PR-ready
    2026-11-25) needs item 3 only and is appended to the file of item 3; its upstreaming plan
    recommends to submit it shortly before G, when its consumer is in sight.
@@ -1066,7 +1067,7 @@ PRs 1–6 need nothing from `VD/Field/`.
    which is a *function of `a`* (`c_a`); the growth class absorbs it (`const`). `neg_mem'`:
    `−a = (−1) • a`, use `characteristic_mul_le` with `characteristic_algebraMap`. If
    `IntermediateField` causes friction with the `Algebra ℂ K` instance from
-   `VD/Field/MeromorphicFunctionFieldAPI.lean` (it is `(constRingHom ℂ univ).toAlgebra`), fall back to
+   Mathlib (it is the subalgebra structure of `functionRing ℂ ℂ univ`), fall back to
    `Subfield K` and state T6 with `Algebra`-free `IsAlgebraic` via `Subfield.toIntermediateField`.
 6. **Little-o growth class for constant `f`.** `characteristic f ⊤` bounded ⟹ `(· =o φ)` is
    not a growth class (constants are not `o(1)`). Handled by taking `Tendsto φ l atTop` as a

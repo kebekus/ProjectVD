@@ -5,167 +5,42 @@ Authors: Stefan Kebekus
 -/
 module
 
-public import Mathlib.Analysis.Meromorphic.FunctionField
-public import Mathlib.Analysis.Meromorphic.NormalForm
+public import VD.Field.FunctionFieldRepresentatives
 public import VD.MathlibSubmitted.MeromorphicGermZero
 
 /-!
-# Supporting API for the Field of Meromorphic Functions
+# Order and Divisor on the Field of Meromorphic Functions
 
-This file provides the basic objects attached to the ring `MeromorphicOn.functionRing 𝕜 𝕜' U` of
-meromorphic functions on `U`:
+This file defines order and divisor for elements of the ring `MeromorphicOn.functionRing 𝕜 𝕜' U` of
+meromorphic functions modulo equality along `codiscreteWithin U`:
 
-- `MeromorphicOn.FunctionRing.mk`: the element represented by a function meromorphic on `U`, and
-  `Meromorphic.toFunctionRing`, its counterpart for functions meromorphic on all of `𝕜`;
-- `MeromorphicOn.FunctionRing.constRingHom`: the embedding of constants in `𝕜'`;
 - `MeromorphicOn.FunctionRing.orderAt`: the order at a point of `U`, additive on products;
-- `MeromorphicOn.FunctionRing.divisor`: the divisor, additive on products of nonzero elements;
-- `MeromorphicOn.FunctionRing.toNF`: the canonical representative, in normal form. On an open set,
-  this is the unique normal-form representative, up to values outside of `U`. Since functions in
-  normal form are not stable under addition or multiplication, this is a section of
-  `MeromorphicOn.toFunctionRingAlgHom` as a map of sets, not an algebra homomorphism.
+- `MeromorphicOn.FunctionRing.divisor`: the divisor, additive on products of nonzero elements.
 
-For `U = univ`, the file provides the `Fact` instances that make `functionRing 𝕜 𝕜' univ` a field
-whenever `𝕜` is preconnected.
-
-The definitions choose a meromorphic representative of each element; the accompanying congruence
-lemmas show independence of that choice on preperfect sets.
+The definitions use the representative chosen by `MeromorphicOn.FunctionRing.out`; the accompanying
+lemmas `orderAt_coe` and `divisor_coe` show independence of that choice on preperfect sets.
 -/
 
 @[expose] public section
 
+/-
+# Upstreaming notes
+
+This material follows `VD/Field/FunctionFieldRepresentatives.lean` upstream, as a separate PR. It
+waits for two open Mathlib PRs (state 2026-12-17):
+- #45423 (`VD/MathlibSubmitted/MeromorphicGermZero.lean`) provides the input for `coe_eq_zero_iff`,
+  and hence for `eq_zero_iff_forall_orderAt_eq_top`, `orderAt_ne_top` and `divisor_mul`.
+- #46640 renames `meromorphicOrderAt_add` to `le_meromorphicOrderAt_add` and reverses
+  `meromorphicOrderAt_neg`. Once it is merged, the proofs of `min_orderAt_le_orderAt_add` and
+  `orderAt_neg` change, and `min_orderAt_le_orderAt_add` should become `le_orderAt_add`.
+-/
+
 open Filter Set Topology
 
 variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] {𝕜' : Type*} [NontriviallyNormedField 𝕜']
-  [NormedAlgebra 𝕜 𝕜'] {U : Set 𝕜} {f g : 𝕜 → 𝕜'} {x : 𝕜}
+  [NormedAlgebra 𝕜 𝕜'] {U : Set 𝕜} {f : 𝕜 → 𝕜'} {x : 𝕜}
 
 namespace MeromorphicOn.FunctionRing
-
-/-!
-## Choice of Representatives
--/
-
-/-- A choice of meromorphic representative of an element of `functionRing 𝕜 𝕜' U`. -/
-noncomputable def out (a : functionRing 𝕜 𝕜' U) : 𝕜 → 𝕜' :=
-  (mem_functionRing_iff.1 a.property).choose
-
-/-- The chosen representative is meromorphic on `U`. -/
-theorem meromorphicOn_out (a : functionRing 𝕜 𝕜' U) : MeromorphicOn (out a) U :=
-  (mem_functionRing_iff.1 a.property).choose_spec.1
-
-@[simp]
-theorem coe_out (a : functionRing 𝕜 𝕜' U) :
-    ((out a : 𝕜 → 𝕜') : Germ (codiscreteWithin U) 𝕜') = a :=
-  (mem_functionRing_iff.1 a.property).choose_spec.2
-
-/-- Any representative of an element agrees with the chosen one along `codiscreteWithin U`. -/
-theorem out_eventuallyEq {a : functionRing 𝕜 𝕜' U}
-    (hfa : (f : Germ (codiscreteWithin U) 𝕜') = a) : f =ᶠ[codiscreteWithin U] out a :=
-  Germ.coe_eq.1 (by rw [hfa, coe_out])
-
-/-- An element vanishes if and only if its chosen representative is zero along
-`codiscreteWithin U`. -/
-theorem eq_zero_iff_out_eventuallyEq_zero {a : functionRing 𝕜 𝕜' U} :
-    a = 0 ↔ out a =ᶠ[codiscreteWithin U] 0 := by
-  rw [Subtype.ext_iff, ← coe_out a, ← Germ.coe_eq]
-  rfl
-
-/-!
-## The Element Represented by a Meromorphic Function
--/
-
-/-- The element of `functionRing 𝕜 𝕜' U` represented by a function meromorphic on `U`. -/
-def mk (hf : MeromorphicOn f U) : functionRing 𝕜 𝕜' U :=
-  ⟨(f : Germ (codiscreteWithin U) 𝕜'), coe_mem_functionRing hf⟩
-
-@[simp]
-theorem coe_mk (hf : MeromorphicOn f U) :
-    ((mk hf : functionRing 𝕜 𝕜' U) : Germ (codiscreteWithin U) 𝕜') = f :=
-  rfl
-
-/-- A meromorphic function agrees with the chosen representative of the element it represents,
-along `codiscreteWithin U`. -/
-theorem eventuallyEq_out_mk (hf : MeromorphicOn f U) : f =ᶠ[codiscreteWithin U] out (mk hf) :=
-  out_eventuallyEq rfl
-
-/-!
-### Representatives of Sums, Products, Powers, Inverses and Constants
-
-The chosen representative of a sum, product, power or inverse of elements agrees with the sum,
-product, power or inverse of the chosen representatives along `codiscreteWithin U`.
--/
-
-theorem out_zero : out (0 : functionRing 𝕜 𝕜' U) =ᶠ[codiscreteWithin U] 0 :=
-  (out_eventuallyEq (by simp)).symm
-
-theorem out_one : out (1 : functionRing 𝕜 𝕜' U) =ᶠ[codiscreteWithin U] 1 :=
-  (out_eventuallyEq (by simp)).symm
-
-theorem out_add (a b : functionRing 𝕜 𝕜' U) : out (a + b) =ᶠ[codiscreteWithin U] out a + out b :=
-  (out_eventuallyEq (by simp)).symm
-
-theorem out_neg (a : functionRing 𝕜 𝕜' U) : out (-a) =ᶠ[codiscreteWithin U] -out a :=
-  (out_eventuallyEq (by simp)).symm
-
-theorem out_mul (a b : functionRing 𝕜 𝕜' U) : out (a * b) =ᶠ[codiscreteWithin U] out a * out b :=
-  (out_eventuallyEq (by simp)).symm
-
-theorem out_pow (a : functionRing 𝕜 𝕜' U) (n : ℕ) : out (a ^ n) =ᶠ[codiscreteWithin U] out a ^ n :=
-  (out_eventuallyEq (by simp)).symm
-
-theorem out_inv (a : functionRing 𝕜 𝕜' U) : out a⁻¹ =ᶠ[codiscreteWithin U] (out a)⁻¹ :=
-  (out_eventuallyEq (by simp)).symm
-
-/-- Eventual equality is compatible with finite sums. -/
-theorem _root_.Filter.EventuallyEq.finset_sum {α ι M : Type*} [AddCommMonoid M] {l : Filter α}
-    {s : Finset ι} {f g : ι → α → M} (h : ∀ i ∈ s, f i =ᶠ[l] g i) :
-    ∑ i ∈ s, f i =ᶠ[l] ∑ i ∈ s, g i :=
-  ((eventually_all_finset s).2 h).mono fun x hx ↦ by
-    simp only [Finset.sum_apply]
-    exact Finset.sum_congr rfl hx
-
-theorem out_sum {ι : Type*} (s : Finset ι) (c : ι → functionRing 𝕜 𝕜' U) :
-    out (∑ i ∈ s, c i) =ᶠ[codiscreteWithin U] ∑ i ∈ s, out (c i) := by
-  classical
-  induction s using Finset.induction with
-  | empty => simpa using out_zero
-  | insert i s hi ih =>
-    rw [Finset.sum_insert hi, Finset.sum_insert hi]
-    exact (out_add _ _).trans ((EventuallyEq.refl _ _).add ih)
-
-/-!
-## The Embedding of Constants
--/
-
-variable (𝕜 U) in
-/-- The ring homomorphism mapping a constant to the corresponding constant function. -/
-def constRingHom : 𝕜' →+* functionRing 𝕜 𝕜' U :=
-  ((Germ.coeRingHom _).comp (Pi.constRingHom 𝕜 𝕜')).codRestrict _
-    fun c ↦ coe_mem_functionRing (const c)
-
-@[simp]
-theorem coe_constRingHom (c : 𝕜') :
-    ((constRingHom 𝕜 U c : functionRing 𝕜 𝕜' U) : Germ (codiscreteWithin U) 𝕜') =
-      ((fun _ ↦ c : 𝕜 → 𝕜') : Germ (codiscreteWithin U) 𝕜') :=
-  rfl
-
-/-- If `codiscreteWithin U` is nontrivial, the embedding of constants is injective. -/
-theorem constRingHom_injective (h : (codiscreteWithin U).NeBot) :
-    Function.Injective (constRingHom 𝕜 U (𝕜' := 𝕜')) := by
-  intro c d hcd
-  obtain ⟨x, hx⟩ := (Germ.coe_eq.1 (congrArg Subtype.val hcd)).exists
-  exact hx
-
-/-- The scalars of the `𝕜`-algebra `functionRing 𝕜 𝕜' U` are the constant functions. -/
-theorem algebraMap_eq_constRingHom_comp :
-    algebraMap 𝕜 (functionRing 𝕜 𝕜' U) = (constRingHom 𝕜 U).comp (algebraMap 𝕜 𝕜') :=
-  RingHom.ext fun c ↦ Subtype.ext (Germ.algebraMap_apply c)
-
-/-- The chosen representative of a scalar is the constant function along
-`codiscreteWithin U`. -/
-theorem out_algebraMap (c : 𝕜) :
-    out (algebraMap 𝕜 (functionRing 𝕜 𝕜' U) c) =ᶠ[codiscreteWithin U] fun _ ↦ algebraMap 𝕜 𝕜' c :=
-  (out_eventuallyEq (Germ.algebraMap_apply c).symm).symm
 
 /-!
 ## Order at a Point
@@ -184,7 +59,7 @@ theorem orderAt_coe (hU : Preperfect U) (hf : MeromorphicOn f U) (hx : x ∈ U)
     orderAt a x = meromorphicOrderAt f x :=
   (meromorphicOrderAt_congr
     ((hf x hx).eventuallyEq_nhdsNE_of_eventuallyEq_codiscreteWithin_preperfect
-      (meromorphicOn_out a x hx) hx hU (out_eventuallyEq hfa))).symm
+      (meromorphicOn_out a x hx) hx hU (out_eventuallyEq hfa).symm)).symm
 
 /-- The order at points of a preperfect set is additive on products. -/
 theorem orderAt_mul (hU : Preperfect U) (hx : x ∈ U) (a b : functionRing 𝕜 𝕜' U) :
@@ -196,10 +71,6 @@ theorem orderAt_mul (hU : Preperfect U) (hx : x ∈ U) (a b : functionRing 𝕜 
 /--
 The germ of a function meromorphic on a preperfect set `U` vanishes iff the function has infinite
 order at every point of `U`.
-
-This statement depends on Mathlib PR #45423 (`VD/MathlibSubmitted/MeromorphicGermZero.lean`) and
-is therefore not part of the PR that upstreams `VD/Field/MeromorphicFunctionField.lean`. It can
-follow, together with the rest of this file, once #45423 is merged.
 -/
 theorem coe_eq_zero_iff (hf : MeromorphicOn f U) (hU : Preperfect U) :
     (f : Germ (codiscreteWithin U) 𝕜') = 0 ↔ ∀ x ∈ U, meromorphicOrderAt f x = ⊤ := by
@@ -306,7 +177,7 @@ theorem divisor_coe (hU : Preperfect U) (hf : MeromorphicOn f U) {a : functionRi
     (hfa : (f : Germ (codiscreteWithin U) 𝕜') = a) :
     divisor a = MeromorphicOn.divisor f U :=
   divisor_of_eventuallyEq_codiscreteWithin_preperfect (meromorphicOn_out a) hf hU
-    (out_eventuallyEq hfa).symm
+    (out_eventuallyEq hfa)
 
 /-- On a preconnected set with at least two points, the divisor is additive on products of
 nonzero elements. In particular, it restricts to a group homomorphism on the units of the field of
@@ -335,97 +206,4 @@ theorem divisor_inv (hU : Preperfect U) (a : functionRing 𝕜 𝕜' U) : diviso
   · simp [divisor, meromorphicOn_out a, (meromorphicOn_out a).inv, hz, meromorphicOrderAt_inv]
   · simp [hz]
 
-/-!
-## The Normal Form Representative
--/
-
-/-- The canonical representative of an element of `functionRing 𝕜 𝕜' U`: the normal form of the
-chosen representative. On open sets, this is the unique representative in normal form, up to
-values outside of `U`, see `MeromorphicOn.FunctionRing.eqOn_toNF_of_meromorphicNFOn`.
-
-Since functions in normal form are not stable under addition or multiplication, `toNF` is a
-section of `MeromorphicOn.toFunctionRingAlgHom` as a map of sets, not an algebra homomorphism. -/
-noncomputable def toNF (a : functionRing 𝕜 𝕜' U) : 𝕜 → 𝕜' := toMeromorphicNFOn (out a) U
-
-/-- The canonical representative is in normal form. -/
-theorem meromorphicNFOn_toNF (a : functionRing 𝕜 𝕜' U) : MeromorphicNFOn (toNF a) U :=
-  meromorphicNFOn_toMeromorphicNFOn (out a) U
-
-/-- The canonical representative represents the element. -/
-@[simp]
-theorem coe_toNF (a : functionRing 𝕜 𝕜' U) :
-    ((toNF a : 𝕜 → 𝕜') : Germ (codiscreteWithin U) 𝕜') = a := by
-  rw [← coe_out a]
-  exact (Germ.coe_eq.2 (toMeromorphicNFOn_eqOn_codiscrete (meromorphicOn_out a))).symm
-
-/-- The map `toNF` is a section of the quotient map `toFunctionRingAlgHom`. -/
-theorem toFunctionRingAlgHom_toNF (a : functionRing 𝕜 𝕜' U) :
-    toFunctionRingAlgHom ⟨toNF a, (meromorphicNFOn_toNF a).meromorphicOn⟩ = a :=
-  Subtype.ext (coe_toNF a)
-
-/-- On open sets, any normal-form representative of an element agrees with the canonical
-representative on `U`. Off `U`, representatives of the element are unconstrained, so this is the
-strongest possible uniqueness statement. -/
-theorem eqOn_toNF_of_meromorphicNFOn (hU : IsOpen U) {a : functionRing 𝕜 𝕜' U}
-    (h₁g : MeromorphicNFOn g U) (h₂g : (g : Germ (codiscreteWithin U) 𝕜') = a) :
-    Set.EqOn g (toNF a) U := by
-  intro x hx
-  have h₁ : g =ᶠ[codiscreteWithin U] toNF a := Germ.coe_eq.1 (by rw [h₂g, coe_toNF])
-  have h₂ : g =ᶠ[𝓝[≠] x] toNF a :=
-    (eventuallyEq_codiscreteWithin_iff_forall_eventuallyEq_nhdsNE hU).1 h₁ x hx
-  have h₃ : g =ᶠ[𝓝 x] toNF a :=
-    ((h₁g hx).eventuallyEq_nhdsNE_iff_eventuallyEq_nhds (meromorphicNFOn_toNF a hx)).1 h₂
-  exact h₃.eq_of_nhds
-
 end MeromorphicOn.FunctionRing
-
-/-!
-## The Global Case
-
-For `U = univ`, the ring `MeromorphicOn.functionRing 𝕜 𝕜' univ` is the ring of meromorphic
-functions on `𝕜`. The following `Fact` instances make it a field whenever `𝕜` is preconnected, for
-instance if `𝕜` is `ℝ` or `ℂ`. Over totally disconnected fields such as the `p`-adic numbers, it is
-not a field.
--/
-
-instance [PreconnectedSpace 𝕜] : Fact (IsPreconnected (univ : Set 𝕜)) :=
-  ⟨isPreconnected_univ⟩
-
-instance : Fact (univ : Set 𝕜).Nontrivial :=
-  ⟨nontrivial_univ⟩
-
-theorem MeromorphicOn.mem_subalgebra_univ_iff :
-    f ∈ MeromorphicOn.subalgebra 𝕜 𝕜' univ ↔ Meromorphic f :=
-  meromorphicOn_univ
-
-/-- The chosen representative of an element of `functionRing 𝕜 𝕜' univ` is meromorphic. -/
-theorem MeromorphicOn.FunctionRing.meromorphic_out (a : functionRing 𝕜 𝕜' univ) :
-    Meromorphic (out a) :=
-  meromorphicOn_univ.1 (meromorphicOn_out a)
-
-namespace Meromorphic
-
-open MeromorphicOn
-
-/-- The germ of a meromorphic function lies in `functionRing 𝕜 𝕜' univ`. -/
-theorem coe_mem_functionRing (hf : Meromorphic f) :
-    (f : Germ (codiscreteWithin (univ : Set 𝕜)) 𝕜') ∈ functionRing 𝕜 𝕜' univ :=
-  MeromorphicOn.coe_mem_functionRing hf.meromorphicOn
-
-/-- The element of `functionRing 𝕜 𝕜' univ` represented by a meromorphic function. -/
-def toFunctionRing (hf : Meromorphic f) : functionRing 𝕜 𝕜' univ :=
-  FunctionRing.mk hf.meromorphicOn
-
-@[simp]
-theorem coe_toFunctionRing (hf : Meromorphic f) :
-    ((hf.toFunctionRing : functionRing 𝕜 𝕜' univ) : Germ (codiscreteWithin (univ : Set 𝕜)) 𝕜') =
-      f :=
-  rfl
-
-/-- A meromorphic function agrees with the chosen representative of the element it represents,
-away from a discrete set. -/
-theorem eventuallyEq_out_toFunctionRing (hf : Meromorphic f) :
-    f =ᶠ[codiscrete 𝕜] FunctionRing.out hf.toFunctionRing :=
-  FunctionRing.eventuallyEq_out_mk hf.meromorphicOn
-
-end Meromorphic

@@ -8,6 +8,7 @@ public import VD.AlgebraicDependence.GrowthField
 public import VD.AlgebraicDependence.MonicRelation
 public import VD.AlgebraicDependence.PolynomialCharacteristic
 public import VD.AlgebraicDependence.RationalCharacteristic
+public import VD.Field.FunctionFieldRepresentatives
 public import VD.Field.MeromorphicFunctionFieldAPI
 public import VD.GammaZeta.CircleAverageHalfPlane
 public import VD.GammaZeta.GammaBounds

@@ -44,7 +44,7 @@ open Filter Finset Function Real Set Topology
 /-!
 ## A Concrete Instance for `ℂ`
 
-The general instances in `VD/Field/MeromorphicFunctionField.lean` already make
+The general instances in `VD/Field/FunctionFieldRepresentatives.lean` already make
 `functionRing ℂ ℂ univ` a field. The concrete instance below is only there for performance: it
 gives the `Fact` argument of the field structure a closed form. Without it, elaborating
 `characteristic_aeval_div_le_aux` in `RationalCharacteristic.lean` times out while unfolding the
@@ -69,14 +69,14 @@ noncomputable def characteristic (a : functionRing ℂ ℂ univ) : ℝ → ℝ :
 `r ≠ 0`. -/
 theorem characteristic_toFunctionRing {f : ℂ → ℂ} (hf : Meromorphic f) {r : ℝ} (hr : r ≠ 0) :
     characteristic hf.toFunctionRing r = ValueDistribution.characteristic f ⊤ r :=
-  (ValueDistribution.characteristic_congr_codiscrete hf.eventuallyEq_out_toFunctionRing hr).symm
+  ValueDistribution.characteristic_congr_codiscrete (out_toFunctionRing hf.meromorphicOn) hr
 
 /-- The characteristic of an element, evaluated through any representative. -/
 theorem characteristic_eq_of_coe_eq {f : ℂ → ℂ} {a : functionRing ℂ ℂ univ}
     (hfa : (f : Germ (codiscreteWithin (univ : Set ℂ)) ℂ)
       = (a : Germ (codiscreteWithin (univ : Set ℂ)) ℂ)) {r : ℝ} (hr : r ≠ 0) :
     characteristic a r = ValueDistribution.characteristic f ⊤ r :=
-  (ValueDistribution.characteristic_congr_codiscrete (out_eventuallyEq hfa) hr).symm
+  ValueDistribution.characteristic_congr_codiscrete (out_eventuallyEq hfa) hr
 
 theorem characteristic_nonneg (a : functionRing ℂ ℂ univ) {r : ℝ} (hr : 1 ≤ r) :
     0 ≤ characteristic a r :=
@@ -165,7 +165,7 @@ theorem characteristic_le_sum_characteristic_of_monic_eq_zero {a : functionRing 
     have h₁ : out (a ^ d + ∑ j ∈ range d, c j * a ^ j)
         =ᶠ[codiscreteWithin univ] out a ^ d + ∑ j ∈ range d, out (c j) * out a ^ j :=
       (out_add _ _).trans ((out_pow a d).add ((out_sum _ _).trans
-        (EventuallyEq.finset_sum fun j _ ↦ (out_mul _ _).trans
+        (eventuallyEq_sum fun j _ ↦ (out_mul _ _).trans
           ((EventuallyEq.refl _ _).mul (out_pow a j)))))
     rw [h] at h₁
     exact h₁.symm.trans out_zero
