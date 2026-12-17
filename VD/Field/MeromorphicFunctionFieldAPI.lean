@@ -5,7 +5,7 @@ Authors: Stefan Kebekus
 -/
 module
 
-public import VD.Field.FunctionFieldRepresentatives
+public import VD.MathlibSubmitted.FunctionFieldRepresentatives
 public import VD.MathlibSubmitted.MeromorphicGermZero
 
 /-!

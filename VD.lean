@@ -8,7 +8,6 @@ public import VD.AlgebraicDependence.GrowthField
 public import VD.AlgebraicDependence.MonicRelation
 public import VD.AlgebraicDependence.PolynomialCharacteristic
 public import VD.AlgebraicDependence.RationalCharacteristic
-public import VD.Field.FunctionFieldRepresentatives
 public import VD.Field.MeromorphicFunctionFieldAPI
 public import VD.GammaZeta.CircleAverageHalfPlane
 public import VD.GammaZeta.GammaBounds
@@ -32,6 +31,7 @@ public import VD.MathlibSubmitted.CircleAverageEstimates
 public import VD.MathlibSubmitted.CodiscreteWithinEventually
 public import VD.MathlibSubmitted.DivisorDeriv
 public import VD.MathlibSubmitted.DivisorEstimates
+public import VD.MathlibSubmitted.FunctionFieldRepresentatives
 public import VD.MathlibSubmitted.MeromorphicGermZero
 public import VD.MathlibSubmitted.PointwiseEstimates
 public import VD.MathlibSubmitted.PoissonSchwarzDeriv
