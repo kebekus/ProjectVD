@@ -31,7 +31,6 @@ public import VD.MathlibSubmitted.CircleAverageEstimates
 public import VD.MathlibSubmitted.CodiscreteWithinEventually
 public import VD.MathlibSubmitted.DivisorDeriv
 public import VD.MathlibSubmitted.DivisorEstimates
-public import VD.MathlibSubmitted.MeromorphicFunctionField
 public import VD.MathlibSubmitted.MeromorphicGermZero
 public import VD.MathlibSubmitted.PointwiseEstimates
 public import VD.MathlibSubmitted.PoissonSchwarzDeriv
