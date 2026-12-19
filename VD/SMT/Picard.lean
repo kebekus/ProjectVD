@@ -382,7 +382,7 @@ theorem eventuallyConst_of_omits {f : ℂ → ℂ} (hf : Meromorphic f)
   -- rational model to be constant.
   obtain ⟨a, ha, b, hb, hab⟩ : ∃ a ∈ S.erase ⊤, ∃ b ∈ S.erase ⊤, a ≠ b := by
     apply Finset.one_lt_card.1
-    have h₁ := Finset.pred_card_le_card_erase (s := S) (a := ⊤)
+    have h₁ := Finset.card_sub_one_le_card_erase (s := S) (a := ⊤)
     omega
   obtain ⟨hane, haS⟩ := Finset.mem_erase.1 ha
   obtain ⟨hbne, hbS⟩ := Finset.mem_erase.1 hb
