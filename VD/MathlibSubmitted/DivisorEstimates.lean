@@ -112,7 +112,7 @@ theorem exists_meromorphicOrderAt_le_of_monic_lt {f : 𝕜 → 𝕜'} {a : ℕ �
     refine (le_min (coe_add_one_le_of_coe_lt hh) ?_).trans
       (meromorphicOrderAt_add ((hf.pow d).add (MeromorphicAt.sum hterms))
         (MeromorphicAt.sum hterms).neg)
-    rwa [← meromorphicOrderAt_neg]
+    rwa [meromorphicOrderAt_neg]
   -- But `f ^ d` has order exactly `d * n`.
   rw [meromorphicOrderAt_pow hf, hn, ← WithTop.coe_natCast (α := ℤ), ← WithTop.coe_mul,
     WithTop.coe_le_coe] at key

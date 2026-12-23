@@ -122,7 +122,7 @@ theorem orderAt_one (hU : Preperfect U) (hx : x ∈ U) :
 theorem orderAt_neg (hU : Preperfect U) (hx : x ∈ U) (a : functionRing 𝕜 𝕜' U) :
     orderAt (-a) x = orderAt a x := by
   rw [orderAt_eq_of_out_eventuallyEq hU hx (meromorphicOn_out a).neg (out_neg a)]
-  exact meromorphicOrderAt_neg.symm
+  exact meromorphicOrderAt_neg
 
 theorem orderAt_pow (hU : Preperfect U) (hx : x ∈ U) (a : functionRing 𝕜 𝕜' U) (n : ℕ) :
     orderAt (a ^ n) x = n * orderAt a x := by
