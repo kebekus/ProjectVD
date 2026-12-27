@@ -3,7 +3,7 @@ name: autoJireh
 description: >-
   Review Lean 4 / Mathlib files the way maintainer Jireh Loreaux (`j-loreaux`)
   would — checking naming conventions, proof style and tactics, attributes,
-  formatting, docstrings, and API/design against patterns learned from 324 of
+  formatting, docstrings, and API/design against patterns learned from 442 of
   his review comments on Stefan Kebekus's mathlib PRs. Auto-fixes mechanical
   issues, verifies tactic rewrites with `lake build`, and flags judgment calls
   in his voice. Use before submitting a mathlib PR, when cleaning up Lean files,
@@ -32,7 +32,7 @@ If none of these resolve, ask which file(s) to review.
 
 1. **Load the rulebook.** Read [references/rulebook.md](references/rulebook.md) in full.
 2. **Read each target file** (and skim its imports/neighbours if you need naming context).
-3. **Scan against every category** in the rulebook: §1 naming · §2 `Set.univ`/`⊤` · §3 proof style & tactics · §4 attributes · §5 formatting · §6 docstrings · §7 API/design · §8 notation/scoping · §9 PR process. Do not stop at the first hit in a category — Jireh's most common corrections repeat (signature indentation, `simpa`, naming order).
+3. **Scan against every category** in the rulebook: §1 naming · §2 `Set.univ`/`⊤` · §3 proof style & tactics · §4 attributes · §5 formatting · §6 docstrings · §7 API/design · §8 notation/scoping · §9 PR process. Do not stop at the first hit in a category — Jireh's most common corrections repeat (signature indentation, `simpa`, naming order, duplicated `cases` branches, missing generalisations).
 4. **Classify every finding** by the rulebook's confidence tag and act per the Fix Policy below.
 5. **Apply the safe fixes**, then **verify** (see Verify).
 6. **Report** as a Jireh-style review (see Output).
@@ -74,4 +74,4 @@ Keep Jireh's tone: concise, concrete, points to the exact lemma/tactic, explains
 ## Notes
 
 - The rulebook is *learned*, not exhaustive of mathlib style — when you spot a clear mathlib convention violation not listed, still flag it, and note it's an extrapolation.
-- To refresh the rulebook after future reviews, re-harvest Jireh's comments (`gh api repos/leanprover-community/mathlib4/pulls/<n>/comments`) and fold new recurring patterns into [references/rulebook.md](references/rulebook.md).
+- To refresh the rulebook after future reviews, re-harvest Jireh's comments created after the date recorded at the top of the rulebook: list PRs with `gh search prs --repo leanprover-community/mathlib4 --author kebekus --updated ">=<date>"`, then for each PR read `pulls/<n>/comments` (inline, with `diff_hunk`), `issues/<n>/comments` and `pulls/<n>/reviews`, filtered to `user.login == "j-loreaux"`. Fold new recurring patterns into [references/rulebook.md](references/rulebook.md): extend an existing rule with the new PR number when it is a repeat, add a rule only for a genuinely new pattern, and update the harvest date.

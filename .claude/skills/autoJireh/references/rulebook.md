@@ -1,7 +1,9 @@
 # Jireh Loreaux Review Rulebook
 
-Distilled from **324 review comments across 46 of Stefan Kebekus's mathlib PRs**
-(reviewer `j-loreaux`), harvested 2026-07. This is the authoritative catalog that
+Distilled from **442 review comments on Stefan Kebekus's mathlib PRs** (reviewer
+`j-loreaux`): 324 comments across 46 PRs harvested 2026-07, plus 118 comments across
+14 PRs (#40957–#46608) harvested 2026-12-27. The next refresh only needs comments
+created after 2026-12-27. This is the authoritative catalog that
 the `autoJireh` skill checks against. Each rule has: how to **detect** it, the
 **fix**, and an auto-apply **confidence**:
 
@@ -67,7 +69,7 @@ the `autoJireh` skill checks against. Each rule has: how to **detect** it, the
 - **Fix:** `CanonicalFactor` → `canonicalFactor`; `Poisson` → `poisson`; put them in `Complex`. (PR 35399, 36264)
 
 ### 1.15 Avoid overly generic def names — JUDGMENT
-- **Fix:** `poisson` → `poissonKernel`. If a concept appears in a lemma name but nowhere in its statement, introduce a bespoke def. (PR 35399)
+- **Fix:** `poisson` → `poissonKernel`. If a concept appears in a lemma name but nowhere in its statement, introduce a bespoke def. "I think the `factorizedRational` name is very confusing given that there is no declaration with that name! … it should get a `def` (potentially an `abbrev`) so that there is something to hang your hat on." (PR 35399, 42475)
 
 ### 1.16 No `aux` in a name unless the decl is `private` — JUDGMENT
 - **Fix:** make it `private`, or drop `aux` and give a real name. (PR 35399, 36264)
@@ -84,6 +86,21 @@ the `autoJireh` skill checks against. Each rule has: how to **detect** it, the
 
 ### 1.20 Deprecation aliases must target the actual new name — SEMI
 - **Fix:** point `@[deprecated] alias old := new` at the correct renamed decl; move pre-existing renames into a separate PR with deprecations (script in `scripts/`). (PR 36214, 31581)
+
+### 1.21 `_eq_` for equalities, `_iff_` for `↔` — JUDGMENT
+- **Detect:** a name containing `_iff_` whose statement is an `=` (or `_eq_` on an `↔`).
+- **Fix:** `meromorphicOrderAt_const_smul_iff_meromorphicOrderAt` (an equality) → `meromorphicOrderAt_const_smul_eq_meromorphicOrderAt`. (PR 41303)
+
+### 1.22 Avoid names that collide with unrelated existing declarations — JUDGMENT
+- **Detect:** a new def whose name equals, up to case, an existing mathlib decl with a different meaning.
+- **Fix:** `trunc` → `truncate`, "so that there is no possible confusion for `Trunc`, which is totally unrelated." (PR 41809)
+
+### 1.23 Fix Lean 3 legacy names you touch, with a deprecation — SEMI
+- **Detect:** snake_case fragments of camelCase concepts (`has_fpower_series` vs `HasFPowerSeriesAt`) in a decl the PR edits.
+- **Fix:** `HasFPowerSeriesAt.has_fpower_series_dslope_fslope` → `HasFPowerSeriesAt.dslope_fslope` + `@[deprecated]` alias. (PR 43888)
+
+### 1.24 File names: a file of basic definitions is `Defs.lean` — JUDGMENT
+- **Fix:** `Deficiency/Basic.lean` → `Deficiency/Defs.lean` when the file mainly introduces the definitions. (PR 46608)
 
 ---
 
@@ -179,8 +196,60 @@ the `autoJireh` skill checks against. Each rule has: how to **detect** it, the
 ### 3.21 Combine identical branches with `all_goals`/`<;>` — SEMI
 - **Fix:** `all_goals simpa [h] using locallyFinsuppWithin.logCounting_mono (by positivity)`. (PR 33889, 30494)
 
+### 3.21a Identical `cases a with | top | coe` branches → `cases a <;>` — SEMI
+- **Detect:** `cases a with | top => … | coe a₀ => …` (or `induction`/`rcases`) where both branches run the same argument, differing only in `foo_top` vs `foo_coe`. Jireh's single most repeated new comment (6× in PR 41809).
+- **Fix:** `cases a <;> simpa [proximity_top, proximity_coe] using circleAverage_nonneg_of_nonneg fun _ _ ↦ posLog_nonneg`. Add `attribute [local simp] foo_top foo_coe` right after the case lemmas so the `simpa` list shrinks further. For longer shared tails use `cases a` + `all_goals` with an indented block. "You don't have to use `cases a with` if you want the same argument to apply to both." (PR 41809)
+
 ### 3.22 Restructure statements to enable `fun_prop`/`aesop`; give Lean type info — JUDGMENT
 - **Fix:** e.g. `DifferentiableOn.diffContOnCl` to turn a goal into `fun_prop`; factor a `have`/`calc` to avoid a large `simp only`. (PR 35399, 35640)
+
+### 3.23 `obtain rfl : x = y := by …` instead of `have h : x = y` + `simp [h]`/`subst` — SEMI
+- **Fix:** `obtain rfl : D = 0 := by ext u; …` then `simp [factorizedRational]`. "you can use `obtain rfl` when your `have` is an equality like this." (PR 42475)
+
+### 3.24 Terminal `ring`, not `ring_nf`; `mod_cast`, not `by exact_mod_cast` — SEMI
+- **Detect:** `ring_nf` closing a goal; `:= by exact_mod_cast h`.
+- **Fix:** `ring`; `:= mod_cast h`. (PR 42475, 42020)
+
+### 3.25 No `show … by ext; simp` / `show … from funext …` inside `rw` — SEMI
+- **Detect:** `rw [show A = B by …]`, `rw [show F = (F · ) from rfl]`, `change` to unfold a pointwise form.
+- **Fix:** find the library lemma (try `exact?`/`rw?`): `rw [← smul_eq_mul]`, `rw [Finset.prod_fn]`, `rw [Pi.pow_def]`. "found with `exact?`." (PR 42475, 41684)
+
+### 3.26 `congr! with i hi` instead of `Finset.sum_congr rfl` + `intro` — SEMI
+- **Detect:** `apply Finset.sum_congr rfl; intro i hi` (likewise `prod_congr`, `finsum_congr`).
+- **Fix:** `congr! with i hi`, or `congr! 3 with i hi i hi <;> simp`. (PR 41684, 41496)
+
+### 3.27 Support/subset side goals by `simp +contextual` — SEMI
+- **Detect:** `intro i hi; simp only [mem_mulSupport] at hi; …; intro h; apply hi; change …; rw […]` proving `support … ⊆ …` or a `mulSupport` inclusion.
+- **Fix:** `simp +contextual [Set.subset_def, not_imp_not, Pi.one_def]`; or the term `fun _ ↦ mt fun h ↦ by simp [h]`. (PR 41684, 42475)
+
+### 3.28 One `filter_upwards` with all the facts — SEMI
+- **Detect:** two `filter_upwards` in a row, or `filter_upwards` followed by a separate eventual fact.
+- **Fix:** `filter_upwards [h₁.filter_mono …, h₂, self_mem_codiscreteWithin _] with z hz h₁z h₂z`. (PR 42475)
+
+### 3.29 Multi-way case splits in one `obtain` — SEMI
+- **Detect:** `rcases le_or_gt …`/nested `obtain h | h` on cardinalities or shapes of a set.
+- **Fix:** `obtain (rfl | ⟨a, rfl⟩ | hs) : s = ∅ ∨ (∃ a, s = {a}) ∨ s.Nontrivial := by grind [Finset.Nonempty.exists_eq_singleton_or_nontrivial]` then `case inl | inr.inl => …`. (PR 42020)
+
+### 3.30 `#s` over `s.card`; drop type ascriptions Lean can infer — SEMI
+- **Detect:** `s.card` / `Finset.card s` (with `open Finset`); `(… : ℝ)` ascriptions on the first line of a `calc` or where the other side already forces the coercion; `(by linarith : (0 : ℝ) ≤ …)` that `positivity` closes.
+- **Fix:** `#s`; omit the ascription. "you don't need to specify the type ahead of time for a `calc`, because Lean can figure it out." (PR 42020)
+
+### 3.31 Know the lesser-known tactics and induction principles — SEMI
+- `apply_rules [sub, inv, smul, analyticWithinAt_id, analyticWithinAt_const]` to assemble analyticity/continuity terms instead of building them by hand (PR 43888).
+- `peel h with x hx t htx ht` to strip matching `∀/∃` layers (PR 41809).
+- `finprod_induction` for properties preserved by `∏ᶠ` (PR 42475).
+- In `Finset.induction`: `rw [Finset.forall_mem_insert] at hf hn` and use `hf.left`/`hf.right`, instead of rebuilding `∀ i ∈ s, …` via `mem_insert_of_mem` (PR 44629).
+- `suffices h : P from …` to state the analytic core first (PR 43888).
+
+### 3.32 Don't define data with tactics — JUDGMENT
+- **Detect:** `def … := by by_cases h : a = ⊤ …`, `by cases …` / `if … then … else` on `WithTop`/`Option` inside a `def`.
+- **Fix:** define via the recursor, e.g. `WithTop.recTopCoe`, "so that you're not defining data using the tactic monad"; proofs then need no `lift a to E` (`cases a` suffices). (PR 41809)
+
+### 3.33 Inline single-use `have`s that only package a rewrite — SEMI
+- **Origin:** Stefan's own preference (2026-12-27), not a harvested comment; consistent with Jireh's suggestions, which put such lemmas directly into the `rw` (PR 42475, 41684).
+- **Detect:** `have e : A = B := lemma args` (or `:= by rw […]`), where `e` is used exactly once, as `rw [e]`, `rw [e] at h` or `simp [e]`.
+- **Fix:** delete the `have` and rewrite where it was used: `rw [posLog_rpow (…) (by norm_num)] at e₄`; merge a `by rw […]` body into the consuming `rw […]`.
+- **Keep the `have` when:** it is used more than once; it states an intermediate *inequality* or step that a closing `linarith`/`calc`/`gcongr` combines (these outline the proof, see 3.5–3.7); its written-out type is needed for elaboration (`mod_cast`, `simpa … using`); or it is picked up implicitly from the context by `fun_prop`, `positivity`, `gcongr` or `assumption`.
 
 ---
 
@@ -188,18 +257,19 @@ the `autoJireh` skill checks against. Each rule has: how to **detect** it, the
 
 ### 4.1 `protected` when a name shadows a root decl — SEMI
 - **Detect:** a lemma named `deriv`/`measurable`/etc. in a namespace + later `_root_.deriv` disambiguation.
-- **Fix:** `protected theorem deriv …` removes the need for `_root_.deriv`. (PR 32385, 33117)
+- **Fix:** `protected theorem deriv …` removes the need for `_root_.deriv`; likewise `protected lemma id : Meromorphic (id : 𝕜 → 𝕜)`. Once protected, drop leftover `_root_.` qualifiers ("Is that `_root_.` necessary?"). (PR 32385, 33117, 42570)
 
 ### 4.2 Don't `@[simp]` when it forces simp to discharge side goals — JUDGMENT
 - **Detect:** `@[simp]` on a lemma with a hypothesis like `0 < n`, `Set.Finite s`, or a non-canonical LHS.
 - **Fix:** drop `@[simp]`. "it makes `simp` try to solve `0 < n` as a side goal." (PR 36214, 38581, 36673)
 
 ### 4.3 `@[to_fun]` to auto-generate the pointwise (`_fun_`) variant — SEMI
-- **Fix:** tag the base lemma `@[to_fun]` (or `@[to_fun (attr := simp)]`) and delete the manual copy. Verify the generated name with `@[to_fun?]`, hovering, or `whatsnew in`. (PR 35256, 36214, 40533)
+- **Fix:** tag the base lemma `@[to_fun]` (or `@[to_fun (attr := simp)]`) and delete the manual copy. Verify the generated name with `@[to_fun?]`, hovering, or `whatsnew in`. When the auto-generated name is wrong, give it manually: `@[to_fun MeromorphicOn.logDeriv_fun_prod_eventuallyEq]` — "Can you not do this with `@[to_fun]` with manual naming?" Be consistent across a file: he asks why only some lemmas got `to_fun` variants. (PR 35256, 36214, 40533, 41303, 41684)
 
 ### 4.4 `@[fun_prop]` only on genuine transition theorems — JUDGMENT
 - **Detect:** `@[fun_prop]` where the base predicate isn't itself `fun_prop`; asymmetric tagging.
-- **Fix:** remove it; if the base predicate should be tagged, do it in a separate PR with Zulip buy-in. (PR 35564)
+- **Detect (also):** `@[fun_prop]` on a lemma with a hypothesis mentioning a variable absent from the conclusion, e.g. `(hUV : Set.MapsTo g U V)` with `V` only in the hypotheses — "it's underdetermined because `V` is a metavariable", and `fun_prop` cannot discharge `MapsTo` side goals. A variant that trades the hypothesis for a smaller set (`… (U ∩ g ⁻¹' V)`) is fine.
+- **Fix:** remove it; if the base predicate should be tagged, do it in a separate PR with Zulip buy-in. Conversely, *do* tag genuine transition lemmas such as `Meromorphic.circleIntegrable_log_norm` with `@[fun_prop]`. (PR 35564, 42570, 42475)
 
 ### 4.5 `@[pp_nodot]` on a def meant to display with dot notation — JUDGMENT
 - **Fix:** `@[pp_nodot] noncomputable def posLog …`. (PR 23628)
@@ -209,6 +279,12 @@ the `autoJireh` skill checks against. Each rule has: how to **detect** it, the
 
 ### 4.7 `@[grind]` naming still follows `_of_` — JUDGMENT
 - **Fix:** `re_eq_re_if_cexp_eq_cexp` → `re_eq_re_of_cexp_eq_cexp` (`_if_` → `_of_`). (PR 35640)
+
+### 4.8 Tag the obvious attributes on your own API — SEMI
+- `@[gcongr]` on every `_mono` lemma (`trunc_mono`); `attribute [gcongr] Set.Finite.subset` where a `grw` needs it (add it at the lemma itself).
+- `@[grind =]` on `mem_support`-style unfolding lemmas.
+- `attribute [local simp] foo_top foo_coe` right after the case-lemmas of a `WithTop`-indexed def.
+- `@[to_fun (attr := simp)]` on trivial evaluation lemmas such as `meromorphicOrderAt_zero` so that base cases become `simp`. (PR 41809, 44629)
 
 ---
 
@@ -243,7 +319,7 @@ calc proximity (f₁ + f₂) ⊤ r + …
 ## 6. Documentation & docstrings
 
 ### 6.1 Fix typos — MECHANICAL
-- Flagged: "non-trival", "Titerated", "supporty", "on will", "analytin". (PR 38581, 36214, 40957, 36264, 40191)
+- Flagged: "non-trival", "Titerated", "supporty", "on will", "analytin", "it collect" → "it collects". (PR 38581, 36214, 40957, 36264, 40191, 42020)
 
 ### 6.2 Common nouns lowercase in prose — MECHANICAL
 - "Complex Analysis" → "complex analysis." (PR 31583)
@@ -264,7 +340,7 @@ calc proximity (f₁ + f₂) ⊤ r + …
 - "See `MeromorphicOn.circleAverage_log_norm` for Jensen's formula in the original context" (+ the reverse link). (PR 31583)
 
 ### 6.8 Docstring variable names must match the definition — MECHANICAL
-- Docstring `g` vs definition `h` — pick one. (PR 40191)
+- Docstring `g` vs definition `h` — pick one. Also hypothesis names: docstring says `g` while the binder is `f`. (PR 40191, 41817)
 
 ### 6.9 Outline long proofs with comments — JUDGMENT
 - Add step comments to giant `rw`/many-step proofs. (PR 40191, 37477)
@@ -285,16 +361,16 @@ calc proximity (f₁ + f₂) ⊤ r + …
 - **Fix:** add/use the proper lemma: `rw [posPart_def]`, `rw [negPart_def]`, `rw [canonicalFactor_def]`. "`rw [instPosPart …]` suggests we're missing a lemma … Please add the lemma you need." (PR 30494, 36278)
 
 ### 7.2 Add symmetric / turned-around variants — JUDGMENT
-- Add the `+`-symmetric and the `g`-hypothesis variant; `Meromorphic.congr_codiscrete` + `meromorphic_congr_codiscrete` alongside the `On` version. (PR 31262, 34302)
+- Add the `+`-symmetric and the `g`-hypothesis variant; `Meromorphic.congr_codiscrete` + `meromorphic_congr_codiscrete` alongside the `On` version. Also: an `↔` version "for good measure" once both directions are available; a `codiscrete` version (no set `U`, no `IsOpen U`) beside each `codiscreteWithin U` lemma; the two-parameter form of an idempotence lemma (`(D.trunc y₁).trunc y₂ = D.trunc (min y₁ y₂)`). (PR 31262, 34302, 43888, 41684, 41809)
 
 ### 7.3 Add `sub`/`sum`/`^ℕ` companions to `add`/`^ℤ` — JUDGMENT
-- Add `circleAverage_fun_sub`, `circleAverage_fun_sum`; add the `n : ℕ` power version. (PR 31556, 35689, 34919)
+- Add `circleAverage_fun_sub`, `circleAverage_fun_sum`; add the `n : ℕ` power version. For a `*` lemma, also the `Finset.prod` and `finprod` versions: "Why only those two and not the `Finset.prod` or `finprod` versions?" (PR 31556, 35689, 34919, 41684)
 
 ### 7.4 Add the genuinely missing base lemma instead of working around it — JUDGMENT
 - A proof "working too hard" that duplicates something provable from a `Pi.*`/`WithTop.*`/`Function.*` lemma that doesn't yet exist: add the base lemma (`coe_single`, `Pi.single_pos`, `WithTop.untop₀_one`, `conj_circleMap`, a `positivity` extension, `@[fun_prop] Measurable.posPart/negPart`). When a proof deviates from the paper proof, ask why — usually "missing API" (add it) or "missing automation" (tag `@[simp]`). (PR 34919, 37477, 40664, 36938, 38500, 41496)
 
 ### 7.5 Generalize instead of special-casing — JUDGMENT
-- `single x` with an arbitrary value `n`, not fixed `1`; Liouville over a finite-dim inner product space, not `ℝ`; prove the general lemma first, then derive the special case. (PR 34919, 35640, 40664, 40533, 32385, 38581)
+- `single x` with an arbitrary value `n`, not fixed `1`; Liouville over a finite-dim inner product space, not `ℝ`; prove the general lemma first, then derive the special case. Further instances: center `0` → arbitrary `c` ("This and the previous lemma are specialized to `0` in a way that most others are not"); exponent `-2` → any `n : ℤ`, and then try to drop `n < 0` too; truncation at `1` → at any `k`; `circleIntegrable_log_norm_sub_const` → the simpler `circleIntegrable_log_norm`, or `Meromorphic f → CircleIntegrable (log ‖f ·‖) c r` without `0 ≤ r`. (PR 34919, 35640, 40664, 40533, 32385, 38581, 42475, 41817, 41809)
 
 ### 7.6 Follow existing design patterns (`Finsupp.single`, `Pi.single`) — JUDGMENT
 - Use `Classical.decEq` in the definition but take a `Decidable` argument in the expansion lemma (`single_apply`), mirroring `Finsupp.single`. (PR 34919)
@@ -309,13 +385,36 @@ calc proximity (f₁ + f₂) ⊤ r + …
 - Repeated `(by rfl : (f · - a) = f + (fun _ ↦ -a))`: add `…_sub_…` variants instead. (PR 38581, 40533)
 
 ### 7.10 Right `private` calibration — JUDGMENT
-- Unmark `private` on reasonable public statements; mark genuinely odd helpers `private` (and then don't use `aux`). "aside from the name, I don't see any reason this should be `private`." (PR 38500, 36264, 35399)
+- Unmark `private` on reasonable public statements (and then fix their name/namespace, possibly moving them to a better file: `mulSupport_pow_subset_support` → public `mulSupport_zpow_subset_support`); mark genuinely odd helpers `private` (and then don't use `aux`). A docstring that begins "Helper lemma for …" signals `private`. "aside from the name, I don't see any reason this should be `private`." (PR 38500, 36264, 35399, 42475, 41817)
 
 ### 7.11 Prefer a `structure` (+ dot notation) for compound concepts; make it `Prop` — JUDGMENT
 - `∃ g, P ∧ Q ∧ R` → `structure CanonicalDecomp … : Prop where …`; `: Prop` avoids a universe bump. (PR 37477, 40191)
 
 ### 7.12 Reuse existing library lemmas instead of reproving — SEMI
 - `Set.Subsingleton.eq_empty_or_singleton`; `Pi.support_single_of_ne`; `Integrable.pos_part`; `Function.Even.const`; `WithTop.untop₀_natCast`. (PR 36597, 34919, 38500, 40664, 40957)
+
+### 7.13 Use the existing def instead of its unfolding — JUDGMENT
+- **Detect:** statements built from a composite that already has a name, e.g. `Complex.re ∘ herglotzRieszKernel c w` while `poissonKernel c w` exists (`poissonKernel_eq_re_herglotzRieszKernel`); hand-rolled minimum gaps where `Set.infsep` exists.
+- **Fix:** state with the named def. "I'm very confused why everything in this file is stated in terms of `re ∘ herglotzRieszKernel` instead of `poissonKernel`." (PR 42475, 42020)
+
+### 7.14 Hypotheses no stronger than the proof needs — JUDGMENT
+- **Detect:** a hypothesis `∀ j, P j` when only `j ≤ d` is used; side conditions (`0 ≤ r`, `n < 0`, `w ≠ 0`) that the proof never really uses.
+- **Fix:** weaken: `(ha : ∀ j ≤ d, MeromorphicOn (a j) U)`. (PR 44629, 41817, 42475)
+
+### 7.15 Factor reusable lemmas out of long proofs; drop esoteric one-offs — JUDGMENT
+- **Detect:** a proof with many `have`s that prove general facts about the ambient objects (`negPart_divisor_sum_le`, `negPart_divisor_mul_le`, `Finset.Nontrivial.two_le_card`, a degree-zero Liouville `isConst_of_isBigO_one`); private helpers about `WithTop ℤ` arithmetic that exist only to push one proof through.
+- **Fix:** state the general lemmas next to their siblings in the right file, prove the theorem from them, and delete the specialised helpers ("Seems a bit esoteric, and with the approach I just documented, also not necessary"). Sometimes this reverses the order: prove the other theorem first and derive this one "backwards". "There's lot of room to simplify the arguments here and factor out lemmas." (PR 44629, 42020, 43888)
+
+### 7.16 Build defs from generic combinators; `abbrev` specialisations get no duplicate API — JUDGMENT
+- **Detect:** a bespoke `def` that is really `mapRange`/`comp` with a fixed function; an `abbrev` specialisation (`truncate₁ := truncate 1 _`) followed by a copy of the whole API (`_apply`, `_zero`, `_le`, `_nonneg` …).
+- **Fix:** define via the combinator (`D.mapRange (min · y) (min_eq_left hy)`) and add its missing generic lemmas (`support_mapRange_subset`); keep the `abbrev` but delete the copied lemmas, since `D.truncate_le 1 _` already works ("Lean can read it from the expected type") and `simp` proves the `_apply` lemmas. (PR 41809)
+
+### 7.17 State eventual facts with `∀ᶠ`, matching neighbouring lemmas — JUDGMENT
+- **Detect:** `{x | f x ≠ 0} ∈ codiscreteWithin U`.
+- **Fix:** `∀ᶠ x in codiscreteWithin U, f x ≠ 0`, named `eventually_codiscreteWithin_apply_ne_zero`; if the set form is really needed, use the simp-normal `(f ⁻¹' {0})ᶜ`. (PR 41684)
+
+### 7.18 Put a lemma where it minimises imports — JUDGMENT
+- **Fix:** "If you move this into `FirstMainTheorem`, you can drop the `…LogCounting.Truncated` import." Check each import of a new file: is it needed by more than one lemma that could live elsewhere? (PR 46608)
 
 ---
 
@@ -344,14 +443,18 @@ calc proximity (f₁ + f₂) ⊤ r + …
 - New core predicate, tagging a predicate family `fun_prop`, `⁻¹` vs negative power, generalizations: open/point to a Zulip thread first. (PR 30494, 31581, 35564, 41817)
 
 ### 9.4 Minimize the diff / split code movement — JUDGMENT
-- Revert unrelated changes (`@[expose] public section`, `open` reordering); split pure code movement into its own PR. (PR 24845, 32675)
+- Revert unrelated changes (`@[expose] public section`, `open` reordering, re-wrapping or reformatting existing docstrings without changing their meaning: "I do wonder why there was so much churn in the docstrings … That adds a lot to the diff for essentially no benefit"); split pure code movement into its own PR. (PR 24845, 32675, 41303)
 
 ### 9.5 Split large auxiliary API into its own PR — JUDGMENT (PR 38500, 35564)
+
+### 9.6 Deprecation dates are the real date — SEMI
+- **Detect:** `@[deprecated … (since := "YYYY-MM-DD")]` dated before the PR's latest revision.
+- **Fix:** set `since` to today's date before (re)requesting review: "please update the deprecation dates." (PR 42475)
 
 ---
 
 ## Auto-fix priority (highest-value, lowest-risk first)
 
 1. **MECHANICAL formatting/prose:** 5.1 signature indent · 5.2 calc indent · 5.4 spacing · 5.5 struct blank lines · 5.3 docstring code splits · 6.1 typos · 6.2 lowercase · 6.4 `∑ a ∈ s` · 6.8 doc var names · 3.18 `conv_rhs`.
-2. **SEMI tactic rewrites (compile-check each):** 3.4 `simpa … using` · 3.8 terminal `exact` · 3.11 `by_cases!` · 3.12 `eq_or_ne` · 3.15 `positivity` · 3.1 `gcongr` · 3.13 un-squeeze · 2.1 omit `∈ univ` · 2.2 `⊤`→`Set.univ` · 4.1 `protected`.
-3. **JUDGMENT (propose, don't auto-apply):** all of §1.5–1.19 semantic naming · §2.3 `Meromorphic` predicate · §4.2/4.4 attribute appropriateness · §7 API/design · every §9 process rule.
+2. **SEMI tactic rewrites (compile-check each):** 3.4 `simpa … using` · 3.21a `cases a <;>` · 3.8 terminal `exact` · 3.11 `by_cases!` · 3.12 `eq_or_ne` · 3.23 `obtain rfl` · 3.24 `ring`/`mod_cast` · 3.25 no `show` in `rw` · 3.26 `congr! with` · 3.33 inline single-use rewrite `have`s · 3.28 merge `filter_upwards` · 3.30 `#s` · 3.15 `positivity` · 3.1 `gcongr` · 3.13 un-squeeze · 2.1 omit `∈ univ` · 2.2 `⊤`→`Set.univ` · 4.1 `protected` · 4.8 `@[gcongr]` on `_mono` · 9.6 deprecation dates.
+3. **JUDGMENT (propose, don't auto-apply):** all of §1.5–1.24 semantic naming · §2.3 `Meromorphic` predicate · §3.32 data by tactics · §4.2/4.4 attribute appropriateness · §7 API/design · every other §9 process rule.
