@@ -39,7 +39,7 @@ intermediate radius `ρ := (r + R) / 2`:
    `ρ`, and `D` is the divisor of `f` on `ball 0 ρ` (`MeromorphicOn.eventually_norm_logDeriv_le`).
 2. The exponent-`1/2` trick bounds `proximity (logDeriv f) ⊤ r` by `log⁺` of the kernel constant
    and `log⁺` of the total mass `N` of `D`
-   (`circleAverage_posLog_norm_le_of_le_add_sum_inv_norm_sub`).
+   (`circleAverage_posLog_norm_le_of_le_add_sum_div_norm_sub`).
 3. `A` is bounded by `2 * characteristic f ⊤ R + O_f(1)` using the First Main Theorem
    (`circleAverage_abs_log_norm_le`), and `N` by the counting estimate and the First Main Theorem
    (`finsum_abs_divisor_le`).
@@ -195,7 +195,7 @@ theorem ValueDistribution.exists_proximity_logDeriv_le {f : ℂ → ℂ} (hf : M
   -- Step 1: the pointwise bound on the circle `|w| = r` (differentiated Poisson–Jensen formula),
   -- regrouped as a constant plus a sum of simple poles
   have step1 : ∀ᶠ w in codiscreteWithin (sphere (0 : ℂ) r),
-      ‖logDeriv f w‖ ≤ (K + N * β) + ∑ a ∈ s, (|divisor f (ball 0 ρ) a| : ℝ) * ‖w - a‖⁻¹ := by
+      ‖logDeriv f w‖ ≤ (K + N * β) + ∑ a ∈ s, (|divisor f (ball 0 ρ) a| : ℝ) / ‖w - a‖ := by
     filter_upwards [(hf.meromorphicOn (s := closedBall 0 ρ)).eventually_norm_logDeriv_le
       (fun u _ ↦ hdeg u) hrρ] with w hw
     have hsupp : support (fun a ↦ (|divisor f (ball 0 ρ) a| : ℝ) * (‖w - a‖⁻¹ + (ρ - r)⁻¹))
@@ -205,14 +205,14 @@ theorem ValueDistribution.exists_proximity_logDeriv_le {f : ℂ → ℂ} (hf : M
     rw [finsum_eq_sum_of_support_subset _ hsupp] at hw
     calc ‖logDeriv f w‖
         ≤ K + ∑ a ∈ s, (|divisor f (ball 0 ρ) a| : ℝ) * (‖w - a‖⁻¹ + β) := hw
-      _ = (K + N * β) + ∑ a ∈ s, (|divisor f (ball 0 ρ) a| : ℝ) * ‖w - a‖⁻¹ := by
-          simp only [mul_add, Finset.sum_add_distrib, ← Finset.sum_mul, hN_def]
+      _ = (K + N * β) + ∑ a ∈ s, (|divisor f (ball 0 ρ) a| : ℝ) / ‖w - a‖ := by
+          simp only [div_eq_mul_inv, mul_add, Finset.sum_add_distrib, ← Finset.sum_mul, hN_def]
           ring
   -- Step 2: the exponent-`1/2` trick
   have step2 : proximity (logDeriv f) ⊤ r
       ≤ log⁺ (K + N * β) + 2 * log⁺ N + log⁺ r⁻¹ + 6 * Real.log 2 := by
     rw [proximity_top]
-    exact circleAverage_posLog_norm_le_of_le_add_sum_inv_norm_sub hr₀
+    exact circleAverage_posLog_norm_le_of_le_add_sum_div_norm_sub hr₀
       (add_nonneg hK₀ (mul_nonneg hN₀ hβ₀))
       (fun a ha ↦ by exact_mod_cast Int.one_le_abs (mem_support.1 (hd_fin.mem_toFinset.1 ha)))
       hf.logDeriv.meromorphicOn.circleIntegrable_posLog_norm step1

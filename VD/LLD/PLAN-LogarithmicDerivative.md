@@ -487,9 +487,9 @@ in `VD/LLD/LogDerivTwoRadius.lean` (~280 lines, down from ~690) now reads as the
 
 - step 1 is the public corollary `MeromorphicOn.eventually_norm_logDeriv_le` of B6, in
   `PoissonJensenDeriv.lean`;
-- steps 2–4 are one general lemma, `circleAverage_posLog_norm_le_of_le_add_sum_inv_norm_sub` (the
-  exponent-`1/2` trick): if `‖F‖` is bounded on the circle by a constant `K` plus a finite sum of
-  simple poles `m a * ‖· − a‖⁻¹` with `m a ≥ 1`, then
+- steps 2–4 are one general lemma, `circleAverage_posLog_norm_le_of_le_add_sum_div_norm_sub` (the
+  exponent-`1/2` trick, for circles with arbitrary centre): if `‖F‖` is bounded on the circle by a
+  constant `K` plus a finite sum of simple poles `m a / ‖· − a‖` with `m a ≥ 1`, then
   `circleAverage (log⁺ ‖F‖) ≤ log⁺ K + 2 log⁺ (∑ m a) + log⁺ r⁻¹ + 8 log 2`;
 - steps 5 and 6 are the private lemmas `circleAverage_abs_log_norm_le` and `finsum_abs_divisor_le`
   (both `≤ 2·T(R) + c_f` with `c_f` the FMT constant), the latter now a five-line wrapper around

@@ -30,7 +30,9 @@ the Logarithmic Derivative (`VD/LLD/LogDerivTwoRadius.lean`) rests. None of them
   are bounded by it.
 - `ValueDistribution.finsum_abs_divisor_ball_mul_log_le`: the zeros and poles of `f` in a ball,
   counted with multiplicity and weighted by `log (R / ρ)`, are bounded by `N(R, 0) + N(R, ∞)`.
-- `circleAverage_posLog_norm_le_of_le_add_sum_inv_norm_sub`, the **exponent-`1/2` trick**: if
+- `Real.circleAverage_posLog_le_posLog_circleAverage'`: Jensen's inequality for circle averages of
+  `log⁺`, for circles with arbitrary center.
+- `circleAverage_posLog_norm_le_of_le_add_sum_div_norm_sub`, the **exponent-`1/2` trick**: if
   `‖F‖` is bounded on a circle by a constant plus a finite sum of simple poles `m a / ‖· - a‖`,
   then the circle average of `log⁺ ‖F‖` depends only logarithmically on the total weight
   `∑ a ∈ s, m a`.
@@ -47,16 +49,33 @@ the Logarithmic Derivative (`VD/LLD/LogDerivTwoRadius.lean`) rests. None of them
 - `proximity_le_characteristic`, `logCounting_le_characteristic` →
   `Mathlib/Analysis/Complex/ValueDistribution/CharacteristicFunction.lean`, next to
   `characteristic_nonneg`.
-- `finsum_abs_divisor_ball_mul_log_le` →
+- `Function.locallyFinsuppWithin.abs_apply` → `Mathlib/Topology/LocallyFinsupp.lean`, next to
+  `posPart_apply` and `negPart_apply`.
+- `finsum_abs_divisor_ball_le_finsum_toClosedBall`, `finsum_abs_divisor_ball_mul_log_le` →
   `Mathlib/Analysis/Complex/ValueDistribution/LogCounting/Basic.lean`, after
   `sum_toClosedBall_le_logCounting`.
-- `circleAverage_posLog_norm_le_of_le_add_sum_inv_norm_sub` → the file of the Lemma on the
+- `CircleIntegrable.log_one_add'`, `Real.circleAverage_posLog_le_posLog_circleAverage'`: these are
+  not new declarations. They generalize the Mathlib lemmas of the same name without the prime, in
+  `Mathlib/Analysis/Complex/ValueDistribution/LogDerivLemma.lean`, from center `0` to an arbitrary
+  center `c`. Upstream, replace `0` by `c` in the two existing statements; the proofs go through
+  unchanged, as the copies here show. Then delete the primed copies.
+- `circleAverage_posLog_norm_le_of_le_add_sum_div_norm_sub` → the file of the Lemma on the
   Logarithmic Derivative, `Mathlib/Analysis/Complex/ValueDistribution/LogDerivLemma.lean`.
+
+Checklist for the PR:
+
+- Binders: the theorems here repeat binders such as `{E : Type*} [NormedAddCommGroup E]
+  [NormedSpace ℂ E] {f : ℂ → E} {a : WithTop E}`. Drop every binder that the `variable` block of
+  the target file already declares, for instance in `CharacteristicFunction.lean`.
+- Use `public section` in Mathlib, not this project's `@[expose] public section`.
+- Say in the PR description that `circleAverage_mono_codiscreteWithin` is deliberately not tagged
+  `@[gcongr]`, although `circleAverage_mono` is: its hypotheses `R ≠ 0` and
+  `f₁ ≤ᶠ[codiscreteWithin (sphere c |R|)] f₂` are not side goals that `gcongr` can discharge.
 -/
 
 @[expose] public section
 
-open Complex Filter Function MeasureTheory MeromorphicOn Metric Real Set Topology
+open Filter Function MeromorphicOn Metric Real Set
 
 /-!
 ## Circle Averages
@@ -82,6 +101,19 @@ theorem circleAverage_mono_codiscreteWithin {f₁ f₂ : ℂ → ℝ} {c : ℂ} 
       (codiscreteWithin_mono (subset_univ _) (circleMap_preimage_codiscrete hR h)))
 
 /-!
+## Functions with Locally Finite Support
+-/
+
+namespace Function.locallyFinsuppWithin
+
+/-- The absolute value of a function with locally finite support is computed pointwise. -/
+@[simp] lemma abs_apply {X Y : Type*} [TopologicalSpace X] {U : Set X} [Lattice Y]
+    [AddCommGroup Y] (a : locallyFinsuppWithin U Y) (x : X) :
+    |a| x = |a x| := rfl
+
+end Function.locallyFinsuppWithin
+
+/-!
 ## Value Distribution: Elementary Comparisons
 -/
 
@@ -90,7 +122,7 @@ namespace ValueDistribution
 /-- The sum of the proximity functions of `f` and `f⁻¹` for the value `⊤` is the circle average of
 `|log ‖f ·‖|`. Companion of `proximity_sub_proximity_inv_eq_circleAverage`. -/
 theorem proximity_add_proximity_inv_eq_circleAverage {f : ℂ → ℂ} (hf : Meromorphic f) :
-    proximity f ⊤ + proximity f⁻¹ ⊤ = circleAverage (|Real.log ‖f ·‖|) 0 := by
+    proximity f ⊤ + proximity f⁻¹ ⊤ = circleAverage (|log ‖f ·‖|) 0 := by
   ext R
   rw [Pi.add_apply, proximity_top, proximity_top, ← circleAverage_add
     hf.meromorphicOn.circleIntegrable_posLog_norm hf.inv.meromorphicOn.circleIntegrable_posLog_norm]
@@ -112,175 +144,192 @@ theorem logCounting_le_characteristic {E : Type*} [NormedAddCommGroup E] [Normed
 ## Counting Zeros and Poles in a Ball
 -/
 
+open Function.locallyFinsuppWithin in
+/-- The zeros and poles of a meromorphic function `f` in the open ball `ball 0 ρ`, counted with
+multiplicity, are bounded by the total mass of the divisor `|D|` in the closed ball, where `D` is
+the divisor of `f` on the plane. -/
+theorem finsum_abs_divisor_ball_le_finsum_toClosedBall {f : ℂ → ℂ} {ρ : ℝ} (hf : Meromorphic f) :
+    ∑ᶠ a, (|divisor f (ball 0 ρ) a| : ℝ) ≤ ∑ᶠ a, (toClosedBall ρ |divisor f univ| a : ℝ) := by
+  refine finsum_le_finsum ?_ ?_ fun a ↦ ?_
+  · exact hf.meromorphicOn.divisor_ball_support_finite.subset fun a ha ↦ by simpa using ha
+  · exact (finiteSupport (toClosedBall ρ |divisor f univ|) (isCompact_closedBall 0 |ρ|)).subset
+      fun a ha ↦ by simpa using ha
+  · rw [← hf.meromorphicOn.divisor_restrict (subset_univ _), toClosedBall_apply,
+      locallyFinsuppWithin.restrict_apply, locallyFinsuppWithin.restrict_apply]
+    split_ifs with h₁ h₂
+    · simp
+    · exact absurd
+        (ball_subset_closedBall.trans (closedBall_subset_closedBall (le_abs_self ρ)) h₁) h₂
+    · simp
+    · simp
+
+open Function.locallyFinsuppWithin in
 /-- The zeros and poles of a meromorphic function `f` in `ball 0 ρ`, counted with multiplicity and
 weighted by `log (R / ρ)`, are bounded by the logarithmic counting functions of `f` for the values
 `0` and `⊤` at any larger radius `R`. This is
-`Function.locallyFinsuppWithin.sum_toClosedBall_le_logCounting`, applied to the divisor `D⁺ + D⁻`,
-where `D` is the divisor of `f` on the plane. -/
+`Function.locallyFinsuppWithin.sum_toClosedBall_le_logCounting`, applied to the divisor `|D|`, where
+`D` is the divisor of `f` on the plane. -/
 theorem finsum_abs_divisor_ball_mul_log_le {f : ℂ → ℂ} {ρ R : ℝ} (hf : Meromorphic f)
     (hρ : 1 ≤ ρ) (hρR : ρ < R) :
-    (∑ᶠ a, (|divisor f (ball 0 ρ) a| : ℝ)) * Real.log (R / ρ)
+    (∑ᶠ a, (|divisor f (ball 0 ρ) a| : ℝ)) * log (R / ρ)
       ≤ logCounting f 0 R + logCounting f ⊤ R := by
-  -- The comparison divisor: positive plus negative part of the divisor of `f` on the plane
-  set E := (divisor f univ)⁺ + (divisor f univ)⁻ with hE_def
-  have hE₀ : 0 ≤ E := add_nonneg (posPart_nonneg _) (negPart_nonneg _)
-  -- Term-wise comparison: `|divisor f (ball 0 ρ) a| ≤ E.toClosedBall ρ a`
-  have key : ∀ a : ℂ, (|divisor f (ball 0 ρ) a| : ℝ) ≤ (E.toClosedBall ρ a : ℝ) := by
-    intro a
-    have hEa : E a = |divisor f univ a| := by
-      rw [hE_def, Function.locallyFinsuppWithin.coe_add, Pi.add_apply,
-        Function.locallyFinsuppWithin.posPart_apply, Function.locallyFinsuppWithin.negPart_apply,
-        posPart_add_negPart]
-    rw [← hf.meromorphicOn.divisor_restrict (subset_univ _),
-      Function.locallyFinsuppWithin.toClosedBall_apply,
-      Function.locallyFinsuppWithin.restrict_apply, Function.locallyFinsuppWithin.restrict_apply]
-    split_ifs with h₁ h₂
-    · rw [hEa, Int.cast_abs]
-    · exact absurd
-        (ball_subset_closedBall.trans (closedBall_subset_closedBall (le_abs_self ρ)) h₁) h₂
-    · simpa using Function.locallyFinsuppWithin.le_def.1 hE₀ a
-    · simp
-  -- Compare the two finite sums
-  have hsum : (∑ᶠ a, (|divisor f (ball 0 ρ) a| : ℝ)) ≤ ∑ᶠ z, (E.toClosedBall ρ z : ℝ) := by
-    have hd_fin : (divisor f (ball 0 ρ)).support.Finite :=
-      hf.meromorphicOn.divisor_ball_support_finite
-    refine finsum_le_finsum ?_ ?_ key
-    · refine hd_fin.subset fun a ha ↦ ?_
-      simpa only [mem_support, ne_eq, abs_eq_zero, Int.cast_eq_zero] using ha
-    · refine (Function.locallyFinsuppWithin.finiteSupport (E.toClosedBall ρ)
-        (isCompact_closedBall 0 |ρ|)).subset fun a ha ↦ ?_
-      simpa only [mem_support, ne_eq, Int.cast_eq_zero] using ha
-  -- The counting function of `E` splits as `N(R, 0) + N(R, ∞)`
-  have hsplit : Function.locallyFinsuppWithin.logCounting E R
-      = logCounting f 0 R + logCounting f ⊤ R := by
-    rw [hE_def, map_add, logCounting_zero, logCounting_top]
-    rfl
-  have hlog₀ : 0 ≤ Real.log (R / ρ) := Real.log_nonneg ((one_le_div₀ (by linarith)).2 hρR.le)
-  calc (∑ᶠ a, (|divisor f (ball 0 ρ) a| : ℝ)) * Real.log (R / ρ)
-      ≤ (∑ᶠ z, (E.toClosedBall ρ z : ℝ)) * Real.log (R / ρ) :=
-        mul_le_mul_of_nonneg_right hsum hlog₀
-    _ ≤ Function.locallyFinsuppWithin.logCounting E R :=
-        Function.locallyFinsuppWithin.sum_toClosedBall_le_logCounting hE₀ hρ hρR
-    _ = logCounting f 0 R + logCounting f ⊤ R := hsplit
+  have hlog₀ : 0 ≤ log (R / ρ) := log_nonneg ((one_le_div₀ (by linarith)).2 hρR.le)
+  calc (∑ᶠ a, (|divisor f (ball 0 ρ) a| : ℝ)) * log (R / ρ)
+      ≤ (∑ᶠ a, (toClosedBall ρ |divisor f univ| a : ℝ)) * log (R / ρ) := by
+        gcongr
+        exact finsum_abs_divisor_ball_le_finsum_toClosedBall hf
+    _ ≤ locallyFinsuppWithin.logCounting |divisor f univ| R :=
+        sum_toClosedBall_le_logCounting (abs_nonneg _) hρ hρR
+    _ = logCounting f 0 R + logCounting f ⊤ R := by
+        rw [← posPart_add_negPart (divisor f univ), map_add, logCounting_zero, logCounting_top]
+        rfl
 
 end ValueDistribution
+
+/-!
+## Jensen's Inequality for Circles with Arbitrary Center
+-/
+
+/-- Variant of `CircleIntegrable.log_one_add` for circles with arbitrary center: if `u` is circle
+integrable and nonnegative on the circle, then `log (1 + u)` is circle integrable. -/
+lemma CircleIntegrable.log_one_add' {u : ℂ → ℝ} {c : ℂ} {r : ℝ}
+    (h₀ : ∀ z ∈ sphere c |r|, 0 ≤ u z) (hu : CircleIntegrable u c r) :
+    CircleIntegrable (fun z ↦ log (1 + u z)) c r := by
+  apply IntervalIntegrable.mono_fun (IntervalIntegrable.abs hu)
+  · apply AEMeasurable.aestronglyMeasurable
+    exact measurable_log.comp_aemeasurable
+      (aemeasurable_const.add (intervalIntegrable_iff.1 hu).aemeasurable)
+  · filter_upwards with θ
+    have h₁ : 0 ≤ u (circleMap c r θ) := h₀ _ (circleMap_mem_sphere' c r θ)
+    simp only [norm_eq_abs, abs_abs]
+    grw [abs_of_nonneg (log_nonneg (by linarith)), abs_of_nonneg h₁,
+      log_one_add_le_self (by linarith)]
+
+/-- Variant of `Real.circleAverage_posLog_le_posLog_circleAverage` for circles with arbitrary
+center: for a nonnegative circle-integrable function `u`, the circle average of `log⁺ u` is at most
+`log⁺` of the circle average, up to an additive constant `log 2`. -/
+theorem Real.circleAverage_posLog_le_posLog_circleAverage' {u : ℂ → ℝ} {c : ℂ} {r : ℝ}
+    (h₀ : ∀ z ∈ sphere c |r|, 0 ≤ u z) (hu : CircleIntegrable u c r) :
+    circleAverage (log⁺ ∘ u) c r ≤ log⁺ (circleAverage u c r) + log 2 := by
+  have hInt : CircleIntegrable (fun z ↦ log (1 + u z)) c r := hu.log_one_add' h₀
+  grw [circleAverage_mono hu.posLog_comp hInt (fun z hz ↦ posLog_le_log_one_add (h₀ z hz)),
+    ← log_one_add_le_posLog, circleAverage_eq_intervalAverage, circleAverage_eq_intervalAverage]
+  have hConcave : ConcaveOn ℝ (Ici 0) (fun x ↦ log (1 + x)) :=
+    (strictConcaveOn_log_one_add.subset (Ici_subset_Ioi.2 neg_one_lt_zero)
+      (convex_Ici 0)).concaveOn
+  exact hConcave.le_map_set_average
+    (ContinuousOn.log (by fun_prop) (by grind))
+    isClosed_Ici (by simp [uIoc_of_le two_pi_pos.le, pi_pos])
+    measure_uIoc_lt_top.ne
+    (MeasureTheory.ae_restrict_of_forall_mem measurableSet_uIoc
+      fun θ _ ↦ h₀ _ (circleMap_mem_sphere' c r θ))
+    (intervalIntegrable_iff.1 hu) (intervalIntegrable_iff.1 hInt)
 
 /-!
 ## The Exponent-`1/2` Trick
 -/
 
 /-- **The exponent-`1/2` trick.** Let `F` be a function whose norm is bounded, away from a discrete
-subset of the circle `|w| = r`, by a constant `K` plus a finite sum of simple poles
-`m a * ‖w - a‖⁻¹` with weights `m a ≥ 1`. Then the circle average of `log⁺ ‖F‖` is bounded by
+subset of the circle `sphere c r`, by a constant `K` plus a finite sum of simple poles
+`m a / ‖w - a‖` with weights `m a ≥ 1`. Then the circle average of `log⁺ ‖F‖` is bounded by
 `log⁺ K` plus twice `log⁺` of the *total weight* `∑ a ∈ s, m a`, up to an absolute constant.
 
 The point is the logarithmic dependence on the total weight: bounding `log⁺` of the sum termwise
 (`Real.posLog_sum`) would yield a bound linear in `∑ a ∈ s, m a`. Instead, take square roots
 first: `‖F w‖ ^ (1/2)` is bounded by `K ^ (1/2) + ∑ a ∈ s, m a * ‖w - a‖ ^ (-1/2)`, whose circle
 average is bounded *uniformly* in the poles `a` (`circleAverage_norm_sub_const_rpow_le`), and
-Jensen's inequality `Real.circleAverage_posLog_le_posLog_circleAverage` turns the average of
+Jensen's inequality `Real.circleAverage_posLog_le_posLog_circleAverage'` turns the average of
 `log⁺` of this bound into `log⁺` of its average.
 
 The constant `6 * log 2` is `2 * (log 2 + log 2 + log 2)`: one `log 2` from Jensen's inequality,
 one from `Real.posLog_add`, and one from the constant `2 = 1 / (p + 1)` in
 `circleAverage_norm_sub_const_rpow_le` at `p = -1/2`; the factor `2` undoes the square root. The
 term `log⁺ r⁻¹` is the radius dependence of that same bound; it vanishes for `1 ≤ r`. -/
-theorem circleAverage_posLog_norm_le_of_le_add_sum_inv_norm_sub {E : Type*}
-    [NormedAddCommGroup E] {F : ℂ → E} {s : Finset ℂ} {m : ℂ → ℝ} {K r : ℝ}
+theorem circleAverage_posLog_norm_le_of_le_add_sum_div_norm_sub {E : Type*}
+    [NormedAddCommGroup E] {F : ℂ → E} {s : Finset ℂ} {m : ℂ → ℝ} {c : ℂ} {K r : ℝ}
     (hr : 0 < r) (hK : 0 ≤ K) (hm : ∀ a ∈ s, 1 ≤ m a)
-    (hF : CircleIntegrable (fun w ↦ log⁺ ‖F w‖) 0 r)
-    (h : ∀ᶠ w in codiscreteWithin (sphere (0 : ℂ) r), ‖F w‖ ≤ K + ∑ a ∈ s, m a * ‖w - a‖⁻¹) :
-    circleAverage (fun w ↦ log⁺ ‖F w‖) 0 r
-      ≤ log⁺ K + 2 * log⁺ (∑ a ∈ s, m a) + log⁺ r⁻¹ + 6 * Real.log 2 := by
-  have hm₀ : ∀ a ∈ s, 0 ≤ m a := fun a ha ↦ zero_le_one.trans (hm a ha)
+    (hF : CircleIntegrable (log⁺ ‖F ·‖) c r)
+    (h : ∀ᶠ w in codiscreteWithin (sphere c r), ‖F w‖ ≤ K + ∑ a ∈ s, m a / ‖w - a‖) :
+    circleAverage (log⁺ ‖F ·‖) c r
+      ≤ log⁺ K + 2 * log⁺ (∑ a ∈ s, m a) + log⁺ r⁻¹ + 6 * log 2 := by
+  have hm₀ (a) (ha : a ∈ s) : 0 ≤ m a := zero_le_one.trans (hm a ha)
   -- The explicit bound function for `‖F ·‖ ^ (1/2)`
   set g : ℂ → ℝ := (fun _ ↦ K ^ (2⁻¹ : ℝ)) + ∑ a ∈ s, m a • (‖· - a‖ ^ (-(2 : ℝ)⁻¹)) with hg_def
-  have hg_apply : ∀ w, g w = K ^ (2⁻¹ : ℝ) + ∑ a ∈ s, m a * ‖w - a‖ ^ (-(2 : ℝ)⁻¹) := fun w ↦ by
-    simp only [hg_def, Pi.add_apply, Finset.sum_apply, Pi.smul_apply, smul_eq_mul]
-  have hg₀ : ∀ w, 0 ≤ g w := fun w ↦ by
+  have hg_apply (w) : g w = K ^ (2⁻¹ : ℝ) + ∑ a ∈ s, m a * ‖w - a‖ ^ (-(2 : ℝ)⁻¹) := by
+    simp [hg_def]
+  have hg₀ (w) : 0 ≤ g w := by
     rw [hg_apply]
-    exact add_nonneg (rpow_nonneg hK _)
-      (Finset.sum_nonneg fun a ha ↦ mul_nonneg (hm₀ a ha) (rpow_nonneg (norm_nonneg _) _))
+    exact add_nonneg (by positivity)
+      (Finset.sum_nonneg fun a ha ↦ mul_nonneg (hm₀ a ha) (by positivity))
   -- Step 1: `‖F w‖ ^ (1/2) ≤ g w` away from a discrete set, by subadditivity of `x ↦ x ^ (1/2)`
-  have step1 : ∀ᶠ w in codiscreteWithin (sphere (0 : ℂ) r), ‖F w‖ ^ (2⁻¹ : ℝ) ≤ g w := by
+  have step1 : ∀ᶠ w in codiscreteWithin (sphere c r), ‖F w‖ ^ (2⁻¹ : ℝ) ≤ g w := by
     filter_upwards [h] with w hw
     rw [hg_apply]
-    have hterm : ∀ a ∈ s, 0 ≤ m a * ‖w - a‖⁻¹ :=
-      fun a ha ↦ mul_nonneg (hm₀ a ha) (inv_nonneg.2 (norm_nonneg _))
+    have hterm : ∀ a ∈ s, 0 ≤ m a / ‖w - a‖ := fun a ha ↦ div_nonneg (hm₀ a ha) (by positivity)
     calc ‖F w‖ ^ (2⁻¹ : ℝ)
-        ≤ (K + ∑ a ∈ s, m a * ‖w - a‖⁻¹) ^ (2⁻¹ : ℝ) :=
-          rpow_le_rpow (norm_nonneg _) hw (by norm_num)
-      _ ≤ K ^ (2⁻¹ : ℝ) + (∑ a ∈ s, m a * ‖w - a‖⁻¹) ^ (2⁻¹ : ℝ) :=
-          Real.rpow_add_le_add_rpow hK (Finset.sum_nonneg hterm) (by norm_num) (by norm_num)
-      _ ≤ K ^ (2⁻¹ : ℝ) + ∑ a ∈ s, (m a * ‖w - a‖⁻¹) ^ (2⁻¹ : ℝ) := by
+        ≤ (K + ∑ a ∈ s, m a / ‖w - a‖) ^ (2⁻¹ : ℝ) := by gcongr
+      _ ≤ K ^ (2⁻¹ : ℝ) + (∑ a ∈ s, m a / ‖w - a‖) ^ (2⁻¹ : ℝ) :=
+          rpow_add_le_add_rpow hK (Finset.sum_nonneg hterm) (by norm_num) (by norm_num)
+      _ ≤ K ^ (2⁻¹ : ℝ) + ∑ a ∈ s, (m a / ‖w - a‖) ^ (2⁻¹ : ℝ) := by
           gcongr
-          exact Real.rpow_sum_le_sum_rpow s hterm (by norm_num) (by norm_num)
+          exact rpow_sum_le_sum_rpow s hterm (by norm_num) (by norm_num)
       _ ≤ K ^ (2⁻¹ : ℝ) + ∑ a ∈ s, m a * ‖w - a‖ ^ (-(2 : ℝ)⁻¹) := by
           gcongr with a ha
-          rw [mul_rpow (hm₀ a ha) (inv_nonneg.2 (norm_nonneg _)), inv_rpow (norm_nonneg _),
-            ← rpow_neg (norm_nonneg _)]
+          rw [div_rpow (hm₀ a ha) (norm_nonneg _), rpow_neg (norm_nonneg _), ← div_eq_mul_inv]
           gcongr
           exact rpow_le_self_of_one_le (hm a ha) (by norm_num)
   -- Step 2: `log⁺ ‖F w‖ = 2 * log⁺ (‖F w‖ ^ (1/2)) ≤ 2 * log⁺ (g w)`
-  have step2 : ∀ᶠ w in codiscreteWithin (sphere (0 : ℂ) r), log⁺ ‖F w‖ ≤ 2 * log⁺ (g w) := by
+  have step2 : ∀ᶠ w in codiscreteWithin (sphere c r), log⁺ ‖F w‖ ≤ 2 * log⁺ (g w) := by
     filter_upwards [step1] with w hw
-    have h₁ : log⁺ (‖F w‖ ^ (2⁻¹ : ℝ)) = 2⁻¹ * log⁺ ‖F w‖ :=
-      posLog_rpow (neg_one_lt_zero.le.trans (norm_nonneg _)) (by norm_num)
     have h₂ := posLog_le_posLog (neg_one_lt_zero.le.trans (rpow_nonneg (norm_nonneg _) _)) hw
+    rw [posLog_rpow (neg_one_lt_zero.le.trans (norm_nonneg _)) (by norm_num)] at h₂
     linarith
   -- Integrability of the bound function and of `log⁺ ∘ g`
-  have int_terms : ∀ a ∈ s, CircleIntegrable (m a • (‖· - a‖ ^ (-(2 : ℝ)⁻¹))) 0 r :=
+  have int_terms : ∀ a ∈ s, CircleIntegrable (m a • (‖· - a‖ ^ (-(2 : ℝ)⁻¹))) c r :=
     fun a _ ↦ (circleIntegrable_norm_sub_const_rpow (by norm_num)).const_smul
-  have int_g : CircleIntegrable g 0 r := by
+  have int_g : CircleIntegrable g c r := by
     rw [hg_def]
-    exact (circleIntegrable_const _ _ _).add (CircleIntegrable.sum _ int_terms)
-  have int_posLog_g : CircleIntegrable (fun w ↦ log⁺ (g w)) 0 r := int_g.posLog_comp
+    fun_prop (disch := norm_num)
   -- Step 3: integrate the pointwise bound
-  have step3 : circleAverage (fun w ↦ log⁺ ‖F w‖) 0 r
-      ≤ 2 * circleAverage (fun w ↦ log⁺ (g w)) 0 r := by
-    calc circleAverage (fun w ↦ log⁺ ‖F w‖) 0 r
-        ≤ circleAverage (fun w ↦ 2 * log⁺ (g w)) 0 r :=
-          circleAverage_mono_codiscreteWithin hr.ne' hF (by fun_prop) (by rwa [abs_of_pos hr])
-      _ = 2 * circleAverage (fun w ↦ log⁺ (g w)) 0 r := circleAverage_fun_smul (a := (2 : ℝ))
+  have step3 : circleAverage (log⁺ ‖F ·‖) c r ≤ 2 * circleAverage (log⁺ ∘ g) c r := by
+    calc circleAverage (log⁺ ‖F ·‖) c r
+        ≤ circleAverage ((2 : ℝ) • log⁺ ∘ g) c r :=
+          circleAverage_mono_codiscreteWithin hr.ne' hF (by fun_prop) (by simpa [abs_of_pos hr])
+      _ = 2 * circleAverage (log⁺ ∘ g) c r := by rw [circleAverage_smul, smul_eq_mul]
   -- Step 4: the circle average of `g`, using the uniform bound for the singular terms
-  have step4 : circleAverage g 0 r ≤ K ^ (2⁻¹ : ℝ) + 2 * (∑ a ∈ s, m a) * r ^ (-(2 : ℝ)⁻¹) := by
+  have step4 : circleAverage g c r ≤ K ^ (2⁻¹ : ℝ) + 2 * (∑ a ∈ s, m a) * r ^ (-(2 : ℝ)⁻¹) := by
     rw [hg_def, circleAverage_add (circleIntegrable_const _ _ _) (CircleIntegrable.sum _ int_terms),
       circleAverage_const, circleAverage_sum int_terms]
     gcongr
-    calc ∑ a ∈ s, circleAverage (m a • (‖· - a‖ ^ (-(2 : ℝ)⁻¹))) 0 r
-        = ∑ a ∈ s, m a * circleAverage (‖· - a‖ ^ (-(2 : ℝ)⁻¹)) 0 r := by
+    calc ∑ a ∈ s, circleAverage (m a • (‖· - a‖ ^ (-(2 : ℝ)⁻¹))) c r
+        = ∑ a ∈ s, m a * circleAverage (‖· - a‖ ^ (-(2 : ℝ)⁻¹)) c r := by
           simp only [circleAverage_smul, smul_eq_mul]
       _ ≤ ∑ a ∈ s, m a * (2 * r ^ (-(2 : ℝ)⁻¹)) := by
           gcongr with a ha
           · exact hm₀ a ha
-          · have := circleAverage_norm_sub_const_rpow_le (a := a) (c := 0) hr.ne'
-              (p := -(2 : ℝ)⁻¹) (by norm_num) (by norm_num)
-            rwa [abs_of_pos hr, show -(2 : ℝ)⁻¹ + 1 = 2⁻¹ by norm_num, div_inv_eq_mul,
-              mul_comm] at this
+          · grw [circleAverage_norm_sub_const_rpow_le hr.ne' (by norm_num) (by norm_num),
+              abs_of_pos hr]
+            exact le_of_eq (by ring)
       _ = 2 * (∑ a ∈ s, m a) * r ^ (-(2 : ℝ)⁻¹) := by rw [← Finset.sum_mul]; ring
   -- Step 5: Jensen's inequality, and expansion of `log⁺` of the resulting bound
-  have hC1 : circleAverage (fun w ↦ log⁺ (g w)) 0 r ≤ log⁺ (circleAverage g 0 r) + Real.log 2 :=
-    Real.circleAverage_posLog_le_posLog_circleAverage (fun z _ ↦ hg₀ z) int_g
-  have hmono : log⁺ (circleAverage g 0 r)
+  have hC1 : circleAverage (log⁺ ∘ g) c r ≤ log⁺ (circleAverage g c r) + log 2 :=
+    circleAverage_posLog_le_posLog_circleAverage' (fun z _ ↦ hg₀ z) int_g
+  have hmono : log⁺ (circleAverage g c r)
       ≤ log⁺ (K ^ (2⁻¹ : ℝ) + 2 * (∑ a ∈ s, m a) * r ^ (-(2 : ℝ)⁻¹)) :=
     posLog_le_posLog (neg_one_lt_zero.le.trans (circleAverage_nonneg_of_nonneg fun z _ ↦ hg₀ z))
       step4
-  have e₁ : log⁺ (K ^ (2⁻¹ : ℝ)) = 2⁻¹ * log⁺ K :=
-    posLog_rpow (neg_one_lt_zero.le.trans hK) (by norm_num)
-  have e₂ : log⁺ (r ^ (-(2 : ℝ)⁻¹)) = 2⁻¹ * log⁺ r⁻¹ := by
-    rw [rpow_neg hr.le, ← inv_rpow hr.le,
-      posLog_rpow (neg_one_lt_zero.le.trans (inv_nonneg.2 hr.le)) (by norm_num)]
   have e₃ : log⁺ (2 * (∑ a ∈ s, m a) * r ^ (-(2 : ℝ)⁻¹))
-      ≤ Real.log 2 + log⁺ (∑ a ∈ s, m a) + 2⁻¹ * log⁺ r⁻¹ := by
-    have h₂ := posLog_nat_mul (n := 2) (x := ∑ a ∈ s, m a)
-    push_cast at h₂
+      ≤ log 2 + log⁺ (∑ a ∈ s, m a) + 2⁻¹ * log⁺ r⁻¹ := by
+    have h₂ : log⁺ (2 * ∑ a ∈ s, m a) ≤ log 2 + log⁺ (∑ a ∈ s, m a) :=
+      mod_cast posLog_nat_mul (n := 2)
     calc log⁺ (2 * (∑ a ∈ s, m a) * r ^ (-(2 : ℝ)⁻¹))
         ≤ log⁺ (2 * ∑ a ∈ s, m a) + log⁺ (r ^ (-(2 : ℝ)⁻¹)) := posLog_mul
-      _ ≤ Real.log 2 + log⁺ (∑ a ∈ s, m a) + 2⁻¹ * log⁺ r⁻¹ := by
-          rw [e₂]
+      _ ≤ log 2 + log⁺ (∑ a ∈ s, m a) + 2⁻¹ * log⁺ r⁻¹ := by
+          rw [rpow_neg hr.le, ← inv_rpow hr.le,
+            posLog_rpow (neg_one_lt_zero.le.trans (inv_nonneg.2 hr.le)) (by norm_num)]
           linarith
   have e₄ : log⁺ (K ^ (2⁻¹ : ℝ) + 2 * (∑ a ∈ s, m a) * r ^ (-(2 : ℝ)⁻¹))
-      ≤ Real.log 2 + log⁺ (K ^ (2⁻¹ : ℝ)) + log⁺ (2 * (∑ a ∈ s, m a) * r ^ (-(2 : ℝ)⁻¹)) :=
+      ≤ log 2 + log⁺ (K ^ (2⁻¹ : ℝ)) + log⁺ (2 * (∑ a ∈ s, m a) * r ^ (-(2 : ℝ)⁻¹)) :=
     posLog_add
-  rw [e₁] at e₄
+  rw [posLog_rpow (neg_one_lt_zero.le.trans hK) (by norm_num)] at e₄
   linarith

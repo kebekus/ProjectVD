@@ -614,7 +614,7 @@ Proof sketches.
   take `λ = log(2π/|E|)`. Alternative with existing tools and a slightly worse constant:
   `log⁺ x = 2·log⁺ √x`, Jensen's inequality for the concave function `log (1 + ·)` on `E`, and
   `circleAverage_norm_sub_const_rpow_le` at `p = −1/2`, as in
-  `circleAverage_posLog_norm_le_of_le_add_sum_inv_norm_sub`.
+  `circleAverage_posLog_norm_le_of_le_add_sum_div_norm_sub`.
 - *F3.* `R := √k·r`, `R' := k·r`. Integrate F1 over `E` (the hypothesis of F1 fails on a
   finite set of angles only). First term: `|E|·(√k + 1)/(√k − 1)·m(R, f)`, and
   `m(R, f) ≤ T(R, f) ≤ T(kr, f)` by `characteristic_monotoneOn`. Poles: each contributes at
