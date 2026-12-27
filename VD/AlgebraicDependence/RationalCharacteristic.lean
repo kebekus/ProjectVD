@@ -404,7 +404,7 @@ theorem nsmul_characteristic_add_characteristic_inv_le_of_bezout {a : functionRi
             + ∑ k ∈ range q, (fun z ↦ log⁺ ‖out (b k) z‖)
             + ∑ i ∈ range (m + 1), (fun z ↦ log⁺ ‖out (u i) z‖)
             + ∑ i ∈ range (n + 1), (fun z ↦ log⁺ ‖out (v i) z‖) + fun _ ↦ C)) 0 r := by
-      apply circleAverage_mono_codiscreteWithin hr0 (hA.add hintQ) ((hint _).add hKS)
+      refine circleAverage_mono_codiscreteWithin (hA.add hintQ) ((hint _).add hKS) ?_ hr0
       filter_upwards [(out_monic a c p).filter_mono (codiscreteWithin_mono (subset_univ _)),
         (out_monic a b q).filter_mono (codiscreteWithin_mono (subset_univ _)),
         (out_sum_mul_pow a u (range (m + 1))).filter_mono (codiscreteWithin_mono (subset_univ _)),

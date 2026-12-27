@@ -209,9 +209,9 @@ theorem le_proximity_riemannZeta_top {r : ℝ} (hr : 1 ≤ r) :
       linarith [Real.log_two_lt_d9]
     _ ≤ proximity riemannZeta ⊤ r := by
       rw [proximity_top]
-      refine circleAverage_mono_codiscreteWithin hr₀ (h₂.add h₃)
+      refine circleAverage_mono_codiscreteWithin (h₂.add h₃)
         (MeromorphicOn.circleIntegrable_posLog_norm
-          (meromorphic_riemannZeta.meromorphicOn.mono_set (Set.subset_univ _))) ?_
+          (meromorphic_riemannZeta.meromorphicOn.mono_set (Set.subset_univ _))) ?_ hr₀
       filter_upwards [compl_singleton_mem_codiscreteWithin (-(r : ℂ)),
         self_mem_codiscreteWithin (sphere (0 : ℂ) |r|)] with z hz₁ hz₂
       rw [abs_of_nonneg (by linarith), mem_sphere_zero_iff_norm] at hz₂

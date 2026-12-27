@@ -629,7 +629,7 @@ one local file per future Mathlib target:
 | 7 | *(merged)* | new file `Analysis/SpecialFunctions/Integrals/CircleAverageRpow.lean`; `circleIntegrable_iff_intervalIntegrable_add` in `MeasureTheory/Integral/CircleIntegral.lean` | C2 (done, in Mathlib; C1 is merged into Mathlib, `LogDerivLemma.lean`) | — |
 | 7a | *(merged)* | `Analysis/SpecialFunctions/Complex/CircleMap.lean` (extend) | chord lemmas for `circleMap` (PR #43958, in Mathlib) | — |
 | 8 | *(merged)* | `…/ValueDistribution/LogCounting/Basic.lean` (extend) | C3 (done, in Mathlib) | — |
-| 8a | `LogDerivEstimates.lean` ✅ | several; see the file's upstreaming notes | C4, general part (done): `rpow` subadditivity, circle-average monotonicity modulo discrete sets, VD comparison lemmas, zero/pole count in a ball, the exponent-`1/2` trick | 7, C1 |
+| 8a | `LogDerivEstimates.lean` ✅ | seven existing files; see the file's upstreaming plan | C4, general part (done): circle-average monotonicity modulo discrete sets, VD comparison lemmas, zero/pole count in a ball, Jensen's inequality for arbitrary centre, the exponent-`1/2` trick. **PR in preparation** (2026-12-27) on the branch `kebekus/logDerivEstimates` of `../mathlib4` | 7, C1 |
 | 9 | `LogDerivTwoRadius.lean` ✅ | `…/ValueDistribution/LogDerivLemma.lean` (part 1) | C4 (T1, done) | 6, 8a |
 | 10 | `LogDerivLemma.lean` ✅ | `…/ValueDistribution/LogDerivLemma.lean` (part 2) | E (T3 + corollaries, done) | 3, 9 |
 

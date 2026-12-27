@@ -176,7 +176,7 @@ theorem characteristic_le_sum_characteristic_of_monic_eq_zero (hf : Meromorphic 
     simp only [proximity_top]
     have key : circleAverage (fun z ↦ log⁺ ‖f z‖) 0 r
         ≤ circleAverage (∑ j ∈ range d, (fun z ↦ log⁺ ‖a j z‖) + fun _ ↦ log (d : ℝ)) 0 r := by
-      apply circleAverage_mono_codiscreteWithin hr0 (hint hf) (hB.add hC)
+      refine circleAverage_mono_codiscreteWithin (hint hf) (hB.add hC) ?_ hr0
       filter_upwards [h.filter_mono (codiscreteWithin_mono (subset_univ _))] with z hz
       simp only [Pi.add_apply, Finset.sum_apply]
       exact posLog_norm_le_of_pow_add_sum_eq_zero (a := fun j ↦ a j z)

@@ -194,8 +194,9 @@ theorem ValueDistribution.exists_proximity_logDeriv_le {f : ℂ → ℂ} (hf : M
     simpa only [mem_support, ne_eq, abs_eq_zero, Int.cast_eq_zero] using ha
   -- Step 1: the pointwise bound on the circle `|w| = r` (differentiated Poisson–Jensen formula),
   -- regrouped as a constant plus a sum of simple poles
-  have step1 : ∀ᶠ w in codiscreteWithin (sphere (0 : ℂ) r),
+  have step1 : ∀ᶠ w in codiscreteWithin (sphere (0 : ℂ) |r|),
       ‖logDeriv f w‖ ≤ (K + N * β) + ∑ a ∈ s, (|divisor f (ball 0 ρ) a| : ℝ) / ‖w - a‖ := by
+    rw [abs_of_pos hr₀]
     filter_upwards [(hf.meromorphicOn (s := closedBall 0 ρ)).eventually_norm_logDeriv_le
       (fun u _ ↦ hdeg u) hrρ] with w hw
     have hsupp : support (fun a ↦ (|divisor f (ball 0 ρ) a| : ℝ) * (‖w - a‖⁻¹ + (ρ - r)⁻¹))
@@ -212,10 +213,11 @@ theorem ValueDistribution.exists_proximity_logDeriv_le {f : ℂ → ℂ} (hf : M
   have step2 : proximity (logDeriv f) ⊤ r
       ≤ log⁺ (K + N * β) + 2 * log⁺ N + log⁺ r⁻¹ + 6 * Real.log 2 := by
     rw [proximity_top]
-    exact circleAverage_posLog_norm_le_of_le_add_sum_div_norm_sub hr₀
+    have h₁ := circleAverage_posLog_norm_le_of_le_add_sum_div_norm_sub hr₀.ne'
       (add_nonneg hK₀ (mul_nonneg hN₀ hβ₀))
       (fun a ha ↦ by exact_mod_cast Int.one_le_abs (mem_support.1 (hd_fin.mem_toFinset.1 ha)))
       hf.logDeriv.meromorphicOn.circleIntegrable_posLog_norm step1
+    rwa [abs_of_pos hr₀] at h₁
   -- Step 3: the kernel constant and the divisor mass are controlled by `characteristic f ⊤ R`
   have hA_le : A ≤ 2 * T + c_f := circleAverage_abs_log_norm_le hf h1ρ hρR.le
   have hN_le : N ≤ (2 * T + c_f) * (2 * R * (R - r)⁻¹) := by

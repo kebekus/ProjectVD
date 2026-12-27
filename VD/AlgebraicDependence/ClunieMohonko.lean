@@ -84,7 +84,7 @@ theorem proximity_le_of_pow_mul_eq (hf : Meromorphic f) (ha : ∀ j, Meromorphic
       ≤ circleAverage (∑ j ∈ range (p + 1), (fun z ↦ log⁺ ‖a j z‖)
           + ∑ k ∈ range (n + 1), (fun z ↦ log⁺ ‖b k z‖)
           + fun _ ↦ log (max (p + 1 : ℝ) (n + 1))) 0 r := by
-    apply circleAverage_mono_codiscreteWithin hr hP ((hSA.add hSB).add hC)
+    refine circleAverage_mono_codiscreteWithin hP ((hSA.add hSB).add hC) ?_ hr
     filter_upwards [h.filter_mono (codiscreteWithin_mono (subset_univ _))] with z hz
     simp only [Pi.add_apply, Finset.sum_apply]
     exact posLog_norm_sum_mul_pow_le_of_pow_mul_eq (a := fun j ↦ a j z) (b := fun k ↦ b k z)
@@ -151,7 +151,7 @@ theorem proximity_zero_le_of_eq_zero (hf : Meromorphic f) (ha : ∀ j, Meromorph
   have key : circleAverage (fun z ↦ log⁺ ‖f⁻¹ z‖) 0 r
       ≤ circleAverage ((fun z ↦ log⁺ ‖(a 0)⁻¹ z‖)
           + ∑ j ∈ Finset.Ico 1 (d + 1), (fun z ↦ log⁺ ‖a j z‖) + fun _ ↦ log (d : ℝ)) 0 r := by
-    apply circleAverage_mono_codiscreteWithin hr hF ((hA₀.add hSA).add hC)
+    refine circleAverage_mono_codiscreteWithin hF ((hA₀.add hSA).add hC) ?_ hr
     filter_upwards [h.filter_mono (codiscreteWithin_mono (subset_univ _)),
       hne.filter_mono (codiscreteWithin_mono (subset_univ _))] with z hz hz₀
     simp only [Pi.add_apply, Pi.inv_apply, Finset.sum_apply, norm_inv]
