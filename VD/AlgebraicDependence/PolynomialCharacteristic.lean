@@ -107,7 +107,7 @@ theorem logCounting_polynomial_le (hf : Meromorphic f) (ha : ∀ j, Meromorphic 
       ≤ d * logCounting f ⊤ r + ∑ j ∈ range (d + 1), logCounting (a j) ⊤ r := by
   simp only [logCounting_top]
   have := locallyFinsuppWithin.logCounting_le
-    (hf.meromorphicOn.negPart_divisor_sum_mul_pow_le (d := d) fun j ↦ (ha j).meromorphicOn) hr
+    (hf.meromorphicOn.negPart_divisor_sum_mul_pow_le (d := d) fun j _ ↦ (ha j).meromorphicOn) hr
   simpa [Finset.sum_apply, nsmul_eq_mul, add_comm] using this
 
 /-- **Upper bound for polynomial expressions** (D1):

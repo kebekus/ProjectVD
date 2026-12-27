@@ -346,13 +346,15 @@ Estimated size: ~250 lines. Difficulty: low (case analyses with `Finset.sum_le_s
 
 ---
 
-## 4. Work package B — divisor estimates ✅ **DONE** (2026-10-06; B3 at the level of `K` with package G, 2026-10-08) 🚀 **PR #44629**
+## 4. Work package B — divisor estimates ✅ **DONE** (2026-10-06; B3 at the level of `K` with package G, 2026-10-08) ✅ **merged in Mathlib as PR #44629**
 
-*File `VD/MathlibSubmitted/DivisorEstimates.lean`, submitted as PR #44629 (2026-10-08, in
-review; B1 and B2 in one PR). Order arithmetic in `WithTop ℤ`, mirroring
+*Merged into Mathlib as PR #44629 (submitted 2026-10-08; B1 and B2 in one PR); the local
+file `VD/MathlibSubmitted/DivisorEstimates.lean` has been deleted. The merged version takes the
+coefficient hypotheses in the bounded form `∀ j < d` resp. `∀ j ≤ d`, and does not contain
+`exists_meromorphicOrderAt_le_of_monic_lt` as a separate public lemma. Order arithmetic in `WithTop ℤ`, mirroring
 `VD/MathlibSubmitted/DivisorDeriv.lean`. Mathlib targets:
 `Mathlib/Analysis/Meromorphic/Order.lean` (B1), `…/Divisor.lean` (B2–B3). Independent of A.
-The local file is kept verbatim in sync with the PR.*
+The notes below describe the submitted version.*
 
 *Implementation notes.* B1 and B2 are proved as stated (~180 lines, builds warning-free). The
 order-level core of B2 is split off as a public lemma,
@@ -1011,7 +1013,7 @@ VD/AlgebraicDependence/
   PLAN-AlgebraicDependence.md      this file
   PointwiseEstimates.lean          A  ✅ PR-ready (2026-11-25), with upstreaming plan
   BezoutEstimate.lean              G2 ✅ PR-ready (2026-11-25), with upstreaming plan
-  DivisorEstimates.lean            B  🚀 (now `VD/MathlibSubmitted/`, PR #44629)
+  (DivisorEstimates.lean)          B  ✅ merged in Mathlib (PR #44629); local file deleted
   MonicRelation.lean               C  (T1, T2, C0, C5)
   GrowthClass.lean                 D3 (IsGrowthClass; used by F2)
   PolynomialCharacteristic.lean    D  (T3, D3)
@@ -1026,15 +1028,15 @@ Dependency graph: `A, B` independent; `C ← A, B`; `D ← C`; `E ← A`; `G2 �
 
 Mathlib PRs, in order:
 
-1. `le_meromorphicOrderAt_sum` (B1) → `Analysis/Meromorphic/Order.lean`. Tiny. 🚀 Submitted
-   together with item 4 as **PR #44629** (2026-10-08).
+1. `le_meromorphicOrderAt_sum` (B1) → `Analysis/Meromorphic/Order.lean`. Tiny. ✅ Merged
+   together with item 4 as **PR #44629**.
 2. `characteristic_mul_top_le'`/`_zero'` (C0) → `ValueDistribution/CharacteristicFunction.lean`.
    Tiny; also upstream `circleAverage_mono_codiscreteWithin` if not yet merged with the LLD.
 3. Package A → new file `SpecialFunctions/Log/PosLogPolynomial.lean`, plus
    `Real.posLog_le_posLog_of_le_max_one` in `SpecialFunctions/Log/PosLog.lean`. Independent.
    ✅ PR-ready (2026-11-25); the upstreaming plan, with PR title and description, is in
    `PointwiseEstimates.lean`.
-4. B2 → `Analysis/Meromorphic/Divisor.lean`. 🚀 Part of **PR #44629** (see item 1).
+4. B2 → `Analysis/Meromorphic/Divisor.lean`. ✅ Merged as part of **PR #44629** (see item 1).
 5. C + D → new `ValueDistribution/AlgebraicDependence.lean` (T1, T2, T3). The citable core.
 6. E → new `ValueDistribution/Clunie.lean`.
 7. F, G, B3: after `VD/Field/` is upstream (separate track; the field itself is in Mathlib since

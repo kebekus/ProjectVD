@@ -9,7 +9,6 @@ public import Mathlib.Analysis.Complex.ValueDistribution.CharacteristicFunction
 public import Mathlib.Analysis.Meromorphic.RCLike
 public import VD.MathlibSubmitted.PointwiseEstimates
 public import VD.LLD.LogDerivEstimates
-public import VD.MathlibSubmitted.DivisorEstimates
 
 /-!
 # The Master Inequality and Algebraic Dependence — Algebraic Dependence work package C
@@ -17,8 +16,9 @@ public import VD.MathlibSubmitted.DivisorEstimates
 See `VD/AlgebraicDependence/PLAN-AlgebraicDependence.md`, §5.
 
 Mathlib target: new file `Mathlib/Analysis/Complex/ValueDistribution/AlgebraicDependence.lean`
-(C0 goes to `CharacteristicFunction.lean`). Dependencies: packages A and B (the latter now
-`VD/MathlibSubmitted/DivisorEstimates.lean`, PR #44629), and
+(C0 goes to `CharacteristicFunction.lean`). Dependencies: packages A and B (the latter merged
+into Mathlib as PR #44629, in `Mathlib/Analysis/Meromorphic/Order.lean` and
+`Mathlib/Analysis/Meromorphic/Divisor.lean`), and
 `circleAverage_mono_codiscreteWithin` from `VD/LLD/LogDerivEstimates.lean`.
 
 Throughout, `f : ℂ → ℂ` is meromorphic, `a : ℕ → ℂ → ℂ` is a family of meromorphic
@@ -124,7 +124,8 @@ theorem nsmul_logCounting_le_of_monic_eq (hf : Meromorphic f) (ha : ∀ j, Merom
         + d * ∑ j ∈ range d, logCounting (a j) ⊤ r := by
   simp only [logCounting_top]
   have := locallyFinsuppWithin.logCounting_le
-    (hf.meromorphicOn.nsmul_negPart_divisor_le_of_monic_eq (d := d) fun j ↦ (ha j).meromorphicOn) hr
+    (hf.meromorphicOn.nsmul_negPart_divisor_le_of_monic_eq (d := d)
+      fun j _ ↦ (ha j).meromorphicOn) hr
   simpa [Finset.sum_apply, nsmul_eq_mul] using this
 
 /-!

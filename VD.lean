@@ -28,7 +28,6 @@ public import VD.MathlibSubmitted.CanonicalFactor
 public import VD.MathlibSubmitted.CircleAverageEstimates
 public import VD.MathlibSubmitted.CodiscreteWithinEventually
 public import VD.MathlibSubmitted.DivisorDeriv
-public import VD.MathlibSubmitted.DivisorEstimates
 public import VD.MathlibSubmitted.FunctionFieldRepresentatives
 public import VD.MathlibSubmitted.MeromorphicGermZero
 public import VD.MathlibSubmitted.PointwiseEstimates
