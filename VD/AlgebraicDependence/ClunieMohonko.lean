@@ -9,7 +9,7 @@ public import Mathlib.Analysis.Complex.ValueDistribution.FirstMainTheorem
 public import Mathlib.Analysis.Meromorphic.RCLike
 public import VD.AlgebraicDependence.GrowthClass
 public import VD.MathlibSubmitted.PointwiseEstimates
-public import VD.LLD.LogDerivEstimates
+public import VD.MathlibSubmitted.LogDerivEstimates
 
 /-!
 # Clunie's Lemma and Mohon'ko's Lemma — Algebraic Dependence work package E

@@ -8,7 +8,7 @@ module
 public import Mathlib.Analysis.Complex.ValueDistribution.CharacteristicFunction
 public import Mathlib.Analysis.Meromorphic.RCLike
 public import VD.MathlibSubmitted.PointwiseEstimates
-public import VD.LLD.LogDerivEstimates
+public import VD.MathlibSubmitted.LogDerivEstimates
 
 /-!
 # The Master Inequality and Algebraic Dependence — Algebraic Dependence work package C

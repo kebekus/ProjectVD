@@ -14,7 +14,6 @@ public import VD.GammaZeta.GammaBounds
 public import VD.GammaZeta.GammaCharacteristic
 public import VD.GammaZeta.ZetaCharacteristic
 public import VD.GammaZeta.ZetaGrowth
-public import VD.LLD.LogDerivEstimates
 public import VD.LLD.LogDerivLemma
 public import VD.LLD.LogDerivTwoRadius
 public import VD.LLD.PoissonJensenDeriv
@@ -28,6 +27,7 @@ public import VD.MathlibSubmitted.CanonicalFactor
 public import VD.MathlibSubmitted.CodiscreteWithinEventually
 public import VD.MathlibSubmitted.DivisorDeriv
 public import VD.MathlibSubmitted.FunctionFieldRepresentatives
+public import VD.MathlibSubmitted.LogDerivEstimates
 public import VD.MathlibSubmitted.MeromorphicGermZero
 public import VD.MathlibSubmitted.PointwiseEstimates
 public import VD.MathlibSubmitted.PoissonSchwarzDeriv
