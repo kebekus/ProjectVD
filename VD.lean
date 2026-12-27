@@ -25,7 +25,6 @@ public import VD.MathlibPending.BoundednessCharacteristic
 public import VD.MathlibPending.CharacteristicIsBigOLog
 public import VD.MathlibPending.ProximityBounded
 public import VD.MathlibSubmitted.CanonicalFactor
-public import VD.MathlibSubmitted.CircleAverageEstimates
 public import VD.MathlibSubmitted.CodiscreteWithinEventually
 public import VD.MathlibSubmitted.DivisorDeriv
 public import VD.MathlibSubmitted.FunctionFieldRepresentatives

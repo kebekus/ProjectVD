@@ -8,7 +8,7 @@ module
 public import Mathlib.Analysis.Complex.ValueDistribution.CharacteristicFunction
 public import Mathlib.Analysis.Complex.ValueDistribution.LogDerivLemma
 public import Mathlib.Analysis.MeanInequalitiesPow
-public import VD.MathlibSubmitted.CircleAverageEstimates
+public import Mathlib.Analysis.SpecialFunctions.Integrals.CircleAverageRpow
 
 /-!
 # Estimates for the Two-Radius Bound — LLD work package C4, general part
