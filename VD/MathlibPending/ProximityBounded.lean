@@ -14,7 +14,6 @@ public import Mathlib.Analysis.Complex.Liouville
 public import Mathlib.Analysis.Complex.ValueDistribution.Proximity.Basic
 public import Mathlib.Analysis.Polynomial.Basic
 public import Mathlib.Topology.Algebra.Polynomial
-public import VD.MathlibSubmitted.CanonicalFactor
 
 /-!
 # Boundedness of the Proximity Function
@@ -32,10 +31,9 @@ Along the way this file also collects lemmas on divisors and trailing coefficien
 functions.
 
 The lower bound `1 < ‖canonicalFactor R w z‖` on the open ball, used in the Poisson–Jensen
-estimate below, has been split off into `VD/MathlibSubmitted/CanonicalFactor.lean` and is in
-review; this file imports it. The equivalences between bounded range and `IsBigO` asymptotics for
-functions `ℝ → ℝ` used in the final argument are now in Mathlib, in
-`Mathlib/Analysis/Asymptotics/SpecificAsymptotics.lean`.
+estimate below, is now in Mathlib, in `Mathlib/Analysis/Complex/CanonicalDecomposition.lean`. So are
+the equivalences between bounded range and `IsBigO` asymptotics for functions `ℝ → ℝ` used in the
+final argument, in `Mathlib/Analysis/Asymptotics/SpecificAsymptotics.lean`.
 -/
 
 @[expose] public section

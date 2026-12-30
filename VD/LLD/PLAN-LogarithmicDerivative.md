@@ -126,8 +126,7 @@ theorem ValueDistribution.isBigO_proximity_logDeriv_of_isBigO_rpow {f : ℂ → 
 - ~~`posLog_rpow`, `abs_log_eq_posLog_add_posLog_inv` (A)~~ ✅ done;
 - ~~derivative of the Cauchy integral in the pole variable (B1)~~ ✅ done (with B2–B3);
 - ~~differentiated Poisson(–Schwarz) representation for ball-nonvanishing functions (B4)~~ ✅ done;
-- ~~`logDeriv` of `canonicalFactor` + bounds (B5)~~ ✅ done; split off into
-  `VD/MathlibSubmitted/CanonicalFactor.lean`, in review;
+- ~~`logDeriv` of `canonicalFactor` + bounds (B5)~~ ✅ done, in Mathlib (PR #43985);
 - ~~differentiated Poisson–Jensen formula (B6)~~ ✅ done;
 - ~~uniform circle-average bound for `‖· − a‖^(−1/2)` (C2)~~ ✅ done;
 - ~~concavity estimate `circleAverage log⁺ u ≤ log⁺ (circleAverage u) + log 2` (C1)~~ ✅ done;
@@ -340,6 +339,11 @@ which yields the boundary-divisor correction for free:
 ```
 
 ### B5. `logDeriv` of the canonical factor
+
+**✅ In Mathlib (PR #43985, merged 2026-12-30)**, in `Analysis/Complex/CanonicalDecomposition.lean`.
+The merged hypotheses differ from the sketch below: `Complex.logDeriv_canonicalFactor` takes only
+`canonicalFactor R w z ≠ 0`; `Complex.norm_logDeriv_canonicalFactor_le` takes `w ∈ ball 0 R` and
+`z ∈ ball 0 R`, and its bound reads `‖z - w‖⁻¹ + (R - ‖z‖)⁻¹`.
 
 ```lean
 theorem Complex.logDeriv_canonicalFactor {R : ℝ} {w z : ℂ} (hR : R ≠ 0) (h₁z : z ≠ w)
@@ -624,7 +628,7 @@ one local file per future Mathlib target:
 | 3 | *(merged)* | `MeasureTheory/Function/BorelGrowth.lean` | package D (T2, done, in Mathlib) | — |
 | 4 | *(merged)* | `MeasureTheory/Integral/CircleIntegral.lean` (extend) | B1–B3 (done, in Mathlib) | — |
 | 5 | `PoissonSchwarzDeriv.lean` ✅ | `Analysis/Complex/JensenFormula.lean` (extend), with the kernel going to `Analysis/Complex/Poisson.lean` and one lemma each to `Analysis/Complex/AbsMax.lean` and `MeasureTheory/Integral/CircleIntegral.lean`; see the file's upstreaming plan | B4 (done, PR-ready) | 4, **Poisson–Jensen chain** |
-| 5a | `MathlibSubmitted/CanonicalFactor.lean` 🚀 | `Analysis/Complex/CanonicalDecomposition.lean` (extend) | B5: `logDeriv` of the canonical factor and its norm bound, plus `one_lt_norm_canonicalFactor`, **submitted as PR #43985 (draft)** | — |
+| 5a | *(merged)* | `Analysis/Complex/CanonicalDecomposition.lean` (extend) | B5: `logDeriv` of the canonical factor and its norm bound, plus `one_lt_norm_canonicalFactor` (PR #43985, in Mathlib) | — |
 | 6 | `PoissonJensenDeriv.lean` ✅ | `Analysis/Complex/PoissonJensenDeriv.lean` | B6 + the pointwise estimate `MeromorphicOn.eventually_norm_logDeriv_le` (done) | 1, 5 |
 | 7 | *(merged)* | new file `Analysis/SpecialFunctions/Integrals/CircleAverageRpow.lean`; `circleIntegrable_iff_intervalIntegrable_add` in `MeasureTheory/Integral/CircleIntegral.lean` | C2 (done, in Mathlib; C1 is merged into Mathlib, `LogDerivLemma.lean`) | — |
 | 7a | *(merged)* | `Analysis/SpecialFunctions/Complex/CircleMap.lean` (extend) | chord lemmas for `circleMap` (PR #43958, in Mathlib) | — |
@@ -633,8 +637,7 @@ one local file per future Mathlib target:
 | 9 | `LogDerivTwoRadius.lean` ✅ | `…/ValueDistribution/LogDerivLemma.lean` (part 1) | C4 (T1, done) | 6, 8a |
 | 10 | `LogDerivLemma.lean` ✅ | `…/ValueDistribution/LogDerivLemma.lean` (part 2) | E (T3 + corollaries, done) | 3, 9 |
 
-- Items 1–4, 7, 7a, 8 are merged into Mathlib. Item 5a is independent of the Poisson–Jensen chain and is in
-  review as PR #43985 (draft); 5 depends on it.
+- Items 1–4, 5a, 7, 7a, 8 are merged into Mathlib.
 - The **critical path** is the pending Poisson–Jensen upstream chain (the canonical
   decomposition has landed in Mathlib; `PoissonJensen` was merged as PR #42475 on 2026-11-19)
   → 5 → 6 → 9 → 10.

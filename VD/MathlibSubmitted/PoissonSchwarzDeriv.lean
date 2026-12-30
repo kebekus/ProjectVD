@@ -116,7 +116,7 @@ the private lemma and the two theorems that follow it open the new file
 `Mathlib/Analysis/Complex/PoissonJensenDeriv.lean`, the target of
 `VD/LLD/PoissonJensenDeriv.lean`. That keeps `JensenFormula.lean` at its present size, but it
 creates a file of some 60 lines that stays this small until the differentiated Poisson–Jensen
-formula follows, and that PR is blocked by #43985.
+formula follows.
 
 ## PR title and description (draft)
 

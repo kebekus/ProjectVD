@@ -7,7 +7,6 @@ module
 
 public import Mathlib.Analysis.Meromorphic.LogDeriv
 public import VD.MathlibSubmitted.PoissonSchwarzDeriv
-public import VD.MathlibSubmitted.CanonicalFactor
 
 /-!
 # The Differentiated Poisson–Jensen Formula — LLD work package B6
@@ -16,8 +15,8 @@ See `VD/LLD/PLAN-LogarithmicDerivative.md`, §4.
 
 Mathlib target: new file `Mathlib/Analysis/Complex/PoissonJensenDeriv.lean`.
 Dependencies: `Mathlib/Analysis/Meromorphic/LogDeriv.lean` (work package A, now in Mathlib),
-`VD/LLD/PoissonSchwarzDeriv.lean` (work package B4) and `VD/MathlibSubmitted/CanonicalFactor.lean`
-(work package B5, in review).
+`VD/MathlibSubmitted/PoissonSchwarzDeriv.lean` (work package B4) and
+`Mathlib/Analysis/Complex/CanonicalDecomposition.lean` (work package B5, now in Mathlib).
 
 This file establishes the **differentiated Poisson–Jensen formula**
 `MeromorphicOn.logDeriv_eventuallyEq_circleAverage_sub_finsum`: for `f` meromorphic on
@@ -397,7 +396,7 @@ theorem MeromorphicOn.eventually_norm_logDeriv_le {f : ℂ → ℂ} {r ρ : ℝ}
       (divisor f (ball 0 ρ)).supportWithinDomain (hd_fin.mem_toFinset.1 ha)
     rw [← Int.cast_smul_eq_zsmul ℂ, norm_smul, Complex.norm_intCast]
     gcongr
-    exact Complex.norm_logDeriv_canonicalFactor_le (mem_ball_zero_iff.1 haball) hw₂ hrρ
+    simpa only [hw₂] using Complex.norm_logDeriv_canonicalFactor_le haball hwball
 
 /-!
 ## Sanity Check
@@ -438,6 +437,6 @@ example {w : ℂ} (hw' : w ≠ 0) :
     rw [finsum_eq_single _ 0 (fun a ha ↦ by rw [hd₀ a ha, zero_smul]), hd₁, one_smul]
   -- The logarithmic derivative of the canonical factor at the origin (B5)
   have h₃ : logDeriv (canonicalFactor 1 0) w = -w⁻¹ := by
-    rw [Complex.logDeriv_canonicalFactor one_ne_zero hw' (by simp)]
+    rw [Complex.logDeriv_canonicalFactor (by simpa [canonicalFactor_apply] using hw')]
     simp
   rw [h₁, h₂, h₃, logDeriv_apply, deriv_id, id_eq, zero_sub, neg_neg, one_div]

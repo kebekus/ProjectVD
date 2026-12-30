@@ -23,7 +23,6 @@ public import VD.LinearDiffOp.Wirtinger
 public import VD.MathlibPending.BoundednessCharacteristic
 public import VD.MathlibPending.CharacteristicIsBigOLog
 public import VD.MathlibPending.ProximityBounded
-public import VD.MathlibSubmitted.CanonicalFactor
 public import VD.MathlibSubmitted.CodiscreteWithinEventually
 public import VD.MathlibSubmitted.FunctionFieldRepresentatives
 public import VD.MathlibSubmitted.LogDerivEstimates
