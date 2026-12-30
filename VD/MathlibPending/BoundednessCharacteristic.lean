@@ -87,7 +87,7 @@ theorem characteristic_isBigO_one_iff_constant {f : ℂ → ℂ} (h : Meromorphi
       rwa [Asymptotics.isBigO_congr (proximity_eq_proximity_toMeromorphicNFOn h).symm
         (Eq.eventuallyEq rfl)]
     rw [eventuallyConst_iff_exists_eventuallyEq]
-    obtain ⟨c, hc⟩ := (proximity_isBigO_one_iff_exists_eq_const hf₂).mp this
+    obtain ⟨c, hc⟩ := ((proximity_isBigO_one_iff_isConst hf₂).mp this).exists_eq_const
     use c
     filter_upwards [toMeromorphicNFOn_eqOn_codiscrete h] using by aesop
 

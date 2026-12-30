@@ -606,8 +606,9 @@ Proof sketches.
   coefficient is `f w` if `f w ≠ 0` (if `f w = 0` the claim is trivial, the right side being
   nonnegative). Poisson kernel `≤ (R + ‖w‖)/(R − ‖w‖)` and `log ≤ log⁺` for the integral; the
   zeros contribute `≤ 0` (`one_lt_norm_canonicalFactor`); for the poles
-  `‖canonicalFactor R b w‖ ≤ 2R / ‖w − b‖`. The analytic case exists as the private lemma
-  `log_norm_le_circleAverage_posLog_norm` in `VD/MathlibPending/ProximityBounded.lean`.
+  `‖canonicalFactor R b w‖ ≤ 2R / ‖w − b‖`. The analytic case, for an arbitrary centre and
+  without the hypothesis `f w ≠ 0`, is `AnalyticOnNhd.log_norm_le_mul_circleAverage_posLog_norm` in
+  `VD/MathlibPending/ProximityBounded.lean`.
 - *F2.* With `b = |b|·e^(iβ)`, `‖r·e^(iθ) − b‖ ≥ r·|sin(θ − β)|`, so the integrand is at most
   `−log |sin(θ − β)|`. For `λ ≥ 0`,
   `∫_E g ≤ λ·|E| + ∫₀^{2π} (g − λ)⁺ ≤ λ·|E| + 2π·e^(−λ)`, the last step by `sin θ ≥ 2θ/π`;

@@ -64,7 +64,7 @@ private lemma characteristic_polynomial_isBigO_log (p : Polynomial ℂ) :
       negPart_eq_zero.2 (analyticOnNhd_polynomial p).divisor_nonneg, map_zero]
   rw [show characteristic p.eval ⊤ = proximity p.eval ⊤ from by
     unfold characteristic; rw [hlc, add_zero]]
-  exact proximity_isBigO_log_of_polynomial p
+  exact proximity_polynomial_isBigO_log p
 
 /--
 A function `f : ℂ → ℂ` that is meromorphic on `ℂ` agrees, away from a codiscrete set, with a
