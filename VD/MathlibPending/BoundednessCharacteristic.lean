@@ -7,7 +7,7 @@ module
 
 public import Mathlib.Analysis.Complex.ValueDistribution.CharacteristicFunction
 public import Mathlib.Analysis.Complex.ValueDistribution.LogCounting.Asymptotic
-public import VD.MathlibPending.ProximityBounded
+public import VD.MathlibSubmitted.ProximityBounded
 
 /-!
 # Asymptotic Behavior of the Characteristic Function
@@ -77,9 +77,11 @@ theorem characteristic_isBigO_one_iff_constant {f : ℂ → ℂ} (h : Meromorphi
     EventuallyConst f (codiscrete ℂ) ↔ characteristic f ⊤ =O[atTop] (1 : ℝ → ℝ) := by
   constructor
   · intro hf
-    apply Asymptotics.IsBigO.add (proximity_isBigO_one_of_eventuallyConst hf)
     obtain ⟨c, hc⟩ := eventuallyConst_iff_exists_eventuallyEq.1 hf
-    simp [logCounting_congr_codiscrete hc, Asymptotics.isBigO_of_le' (c := 0)]
+    refine characteristic_isBigO_iff.2 ⟨.of_bound (log⁺ ‖c‖) ?_, ?_⟩
+    · filter_upwards [eventually_ne_atTop 0] with r hr
+      simp [proximity_congr_codiscrete hc hr, abs_of_nonneg posLog_nonneg]
+    · simp [logCounting_congr_codiscrete hc, Asymptotics.isBigO_of_le' (c := 0)]
   · intro hf
     have ⟨hf₁, hf₂⟩ := characteristic_isBigO_iff.1 hf
     rw [logCounting_isBigO_one_iff_analyticOnNhd (meromorphicOn_univ.mp h)] at hf₂

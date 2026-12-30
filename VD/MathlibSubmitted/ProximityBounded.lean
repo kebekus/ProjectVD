@@ -16,29 +16,15 @@ public import Mathlib.Analysis.Polynomial.Basic
 public import Mathlib.Topology.Algebra.Polynomial
 
 /-!
-# Boundedness of the Proximity Function
+# Liouville-Type Results for the Proximity Function
 
-For an entire function `f : ℂ → ℂ`, the Nevanlinna proximity function `proximity f ⊤` (the circle
-average of `log⁺ ‖f ·‖`) is `O(1)` along `atTop` if and only if `f` is constant. This is a
-value-distribution-theoretic form of Liouville's theorem,
-`ValueDistribution.proximity_isBigO_one_iff_isConst`.
+This file establishes two Liouville-type results for the proximity function.
 
-The proof rests on the Poisson–Jensen estimate
-`AnalyticOnNhd.log_norm_le_mul_circleAverage_posLog_norm`: if `f` is analytic on `closedBall c R`
-and `w` lies in `ball c R`, then `log ‖f w‖` is at most `(R + ‖w - c‖) / (R - ‖w - c‖)` times the
-circle average of `log⁺ ‖f ·‖`. Liouville's theorem then gives the claim.
+- `ValueDistribution.proximity_isBigO_one_iff_isConst': An entire function `f : ℂ → ℂ` is constant
+  if any only if `proximity f ⊤` is `O(1)` along `atTop`
 
-The same estimate gives the log-scale analogue,
-`ValueDistribution.proximity_isBigO_log_iff_exists_eq_polynomial`: the proximity function of an
-entire function is `O(log)` along `atTop` if and only if the function is a polynomial.
-
-Along the way this file adds the inequality `Real.log_le_posLog` and the bounds `le_poissonKernel`,
-`poissonKernel_le` and `poissonKernel_nonneg` for the Poisson kernel on the circle of integration.
-
-The lower bound `1 < ‖canonicalFactor R w z‖` on the open ball, used in the Poisson–Jensen
-estimate below, is now in Mathlib, in `Mathlib/Analysis/Complex/CanonicalDecomposition.lean`. So are
-the equivalences between bounded range and `IsBigO` asymptotics for functions `ℝ → ℝ` used in the
-final argument, in `Mathlib/Analysis/Asymptotics/SpecificAsymptotics.lean`.
+- `ValueDistribution.proximity_isBigO_log_iff_exists_eq_polynomial`: An entire function `f : ℂ → ℂ`
+  is a polynomial if and only if `proximity f ⊤` is `O(log)` along `atTop`.
 -/
 
 public section
@@ -117,7 +103,7 @@ theorem AnalyticOnNhd.log_norm_le_mul_circleAverage_posLog_norm
     rw [abs_of_pos hR]
     exact (hf.mono sphere_subset_closedBall).meromorphicOn
   have h₄w : w ∉ sphere c |R| := by grind [mem_sphere, mem_ball, le_abs_self R]
-  have hint : CircleIntegrable (log⁺ ‖f ·‖) c R := circleIntegrable_posLog_norm h₃f
+  have hint : CircleIntegrable (log⁺ ‖f ·‖) c R := by fun_prop
   calc Real.log ‖f w‖
     _ = Real.log ‖meromorphicTrailingCoeffAt f w‖ := by
       rw [hfw'.meromorphicTrailingCoeffAt_of_ne_zero hfw]
@@ -127,7 +113,7 @@ theorem AnalyticOnNhd.log_norm_le_mul_circleAverage_posLog_norm
       refine sub_le_self _ (finsum_nonneg fun i ↦ ?_)
       by_cases hi : i ∈ (divisor f (ball c R)).support
       · refine mul_nonneg (mod_cast (hf.mono ball_subset_closedBall).divisor_nonneg i)
-          (log_nonneg (one_lt_norm_canonicalFactor (R := R) (w := i - c) (z := w - c) ?_ ?_ ?_).le)
+          (log_nonneg (one_lt_norm_canonicalFactor ?_ ?_ ?_).le)
         · exact mem_ball_zero_iff.2
             (mem_ball_iff_norm.1 ((divisor f (ball c R)).supportWithinDomain hi))
         · exact mem_ball_zero_iff.2 hwc
@@ -154,18 +140,18 @@ theorem AnalyticOnNhd.log_norm_le_mul_circleAverage_posLog_norm
       · exact poissonKernel_le hx hw
     _ = (R + ‖w - c‖) / (R - ‖w - c‖) * circleAverage (log⁺ ‖f ·‖) c R := circleAverage_smul
 
-/-!
-## Boundedness of the Proximity Function
-
-The technical estimate `log_norm_le_three_mul_proximity` is auxiliary to the main results and is
-kept `private`.
--/
-
 namespace ValueDistribution
 
-/-- For an entire function `f`, `log ‖f w‖` is bounded by three times the proximity function
-evaluated at `2 * ‖w‖`. -/
-private theorem log_norm_le_three_mul_proximity (h₁f : AnalyticOnNhd ℂ f univ) :
+/-!
+## Value-Distribution-Theoretic Form of Liouville's Theorem
+-/
+
+/--
+Special case of the Poisson–Jensen Estimate,
+`AnalyticOnNhd.log_norm_le_mul_circleAverage_posLog_norm`: For an entire function `f`, `log ‖f w‖`
+is bounded by three times the proximity function evaluated at `2 * ‖w‖`.
+-/
+lemma _root_.AnalyticOnNhd.log_norm_le_three_mul_proximity (h₁f : AnalyticOnNhd ℂ f univ) :
     Real.log ‖f w‖ ≤ 3 * proximity f ⊤ (2 * ‖w‖) := by
   rw [proximity_top]
   obtain rfl | hw := eq_or_ne w 0
@@ -178,20 +164,9 @@ private theorem log_norm_le_three_mul_proximity (h₁f : AnalyticOnNhd ℂ f uni
   ring
 
 /--
-If a function is eventually constant on a codiscrete subset of `ℂ`, then its proximity function is
-`O(1)` along `atTop`.
--/
-theorem proximity_isBigO_one_of_eventuallyConst {E : Type*} [NormedAddCommGroup E] {f : ℂ → E}
-    (h : EventuallyConst f (codiscrete ℂ)) :
-    proximity f ⊤ =O[atTop] (1 : ℝ → ℝ) := by
-  obtain ⟨c, hc⟩ := eventuallyConst_iff_exists_eventuallyEq.1 h
-  refine .of_bound (log⁺ ‖c‖) ?_
-  filter_upwards [eventually_ne_atTop 0] with r hr
-  simp [proximity_congr_codiscrete hc hr, abs_of_nonneg posLog_nonneg]
-
-/--
-An entire function `ℂ → ℂ` has bounded proximity function if and only if it is constant. This is a
-value-distribution-theoretic form of Liouville's theorem.
+The Liouville theorem: An entire function `ℂ → ℂ` has bounded proximity function if and only if it
+is constant. This is a value-distribution-theoretic form of Liouville's theorem. See
+`Differentiable.isConst_of_isBounded` for the classic version.
 -/
 theorem proximity_isBigO_one_iff_isConst (h₁f : AnalyticOnNhd ℂ f univ) :
     proximity f ⊤ =O[atTop] (1 : ℝ → ℝ) ↔ f.IsConst := by
@@ -208,18 +183,17 @@ theorem proximity_isBigO_one_iff_isConst (h₁f : AnalyticOnNhd ℂ f univ) :
       positivity
     rw [← Real.log_le_log_iff (norm_pos_iff.2 hy) (Real.exp_pos _), Real.log_exp]
     calc Real.log ‖f y‖
-      _ ≤ 3 * proximity f ⊤ (2 * ‖y‖) := log_norm_le_three_mul_proximity h₁f
+      _ ≤ 3 * proximity f ⊤ (2 * ‖y‖) := h₁f.log_norm_le_three_mul_proximity
       _ ≤ 3 * C := by
         gcongr
         exact (Real.le_norm_self _).trans (hC _ ⟨2 * ‖y‖, rfl⟩)
   · obtain ⟨c, rfl⟩ := h.exists_eq_const
-    exact proximity_isBigO_one_of_eventuallyConst (.const c)
+    refine .of_bound (log⁺ ‖c‖) ?_
+    unfold Function.const
+    simp [abs_of_nonneg posLog_nonneg]
 
 /-!
-## Polynomial Growth of the Proximity Function
-
-The log-scale analogue of `proximity_isBigO_one_iff_isConst`: an entire function has
-proximity function `O(log)` if and only if it is a polynomial.
+## Value-Distribution-Theoretic Form of Liouville's Theorem, at Log-Scale
 -/
 
 /-- The proximity function of a polynomial is `O(log)`. -/
@@ -227,8 +201,8 @@ lemma proximity_polynomial_isBigO_log (p : Polynomial ℂ) :
     proximity p.eval ⊤ =O[atTop] Real.log := by
   obtain ⟨C, hC⟩ := p.isBigO_cobounded_pow_natDegree.bound
   obtain ⟨R, -, hR⟩ := (hasBasis_cobounded_compl_closedBall (0 : ℂ)).eventually_iff.1 hC
-  have hcont : Continuous fun z : ℂ ↦ log⁺ ‖p.eval z‖ := by fun_prop
-  set g : ℝ → ℝ := fun r ↦ log⁺ C + p.natDegree * Real.log r
+  have hcont : Continuous (log⁺ ‖p.eval ·‖) := by fun_prop
+  set g : ℝ → ℝ := (log⁺ C + p.natDegree * Real.log ·)
   have hg_isBigO : g =O[atTop] Real.log :=
     isLittleO_const_log_atTop.isBigO.add (isBigO_const_mul_self _ _ _)
   refine IsBigO.trans (.of_bound 1 ?_) hg_isBigO
@@ -248,8 +222,11 @@ lemma proximity_polynomial_isBigO_log (p : Polynomial ℂ) :
     _ = log⁺ C + p.natDegree * log⁺ r := by rw [posLog_pow]
     _ = g r := by rw [posLog_eq_log (x := r) (by rwa [habs])]
 
-/-- The log-scale Liouville theorem: an entire function `ℂ → ℂ` has proximity function `O(log)` if
-and only if it is a polynomial. -/
+/--
+The log-scale Liouville theorem: an entire function `ℂ → ℂ` has proximity function `O(log)` if and
+only if it is a polynomial. See `Differentiable.exists_eq_polynomial_eval_of_isBigO_pow` for the
+classic version.
+-/
 theorem proximity_isBigO_log_iff_exists_eq_polynomial (h₁f : AnalyticOnNhd ℂ f univ) :
     proximity f ⊤ =O[atTop] Real.log ↔ ∃ p : Polynomial ℂ, f = p.eval := by
   refine ⟨fun h ↦ ?_, ?_⟩
@@ -257,9 +234,9 @@ theorem proximity_isBigO_log_iff_exists_eq_polynomial (h₁f : AnalyticOnNhd ℂ
     refine ((analyticOnNhd_univ_iff_differentiable.1 h₁f).exists_eq_polynomial_eval_of_isBigO_pow
       (n := ⌈3 * C⌉₊) (.of_bound (Real.exp (3 * C * Real.log 2)) ?_)).imp fun p hp ↦ hp.2
     simp only [norm_pow]
-    have htend : Tendsto (fun w : ℂ ↦ 2 * ‖w‖) (cobounded ℂ) atTop :=
+    have htend : Tendsto (2 * ‖·‖) (cobounded ℂ) atTop :=
       tendsto_norm_cobounded_atTop.const_mul_atTop two_pos
-    filter_upwards [htend.eventually hC, eventually_cobounded_le_norm (E := ℂ) 1,
+    filter_upwards [htend.eventually hC, eventually_cobounded_le_norm 1,
       htend.eventually (eventually_ge_atTop 1)] with w hCw hw1 hw2
     obtain hfw | hfw := eq_or_ne (f w) 0
     · rw [hfw, norm_zero]
@@ -269,7 +246,7 @@ theorem proximity_isBigO_log_iff_exists_eq_polynomial (h₁f : AnalyticOnNhd ℂ
       Real.log_mul two_ne_zero hwpos.ne'] at hCw
     have hlog : Real.log ‖f w‖ ≤ 3 * C * Real.log 2 + ⌈3 * C⌉₊ * Real.log ‖w‖ :=
       calc Real.log ‖f w‖
-        _ ≤ 3 * proximity f ⊤ (2 * ‖w‖) := log_norm_le_three_mul_proximity h₁f
+        _ ≤ 3 * proximity f ⊤ (2 * ‖w‖) := h₁f.log_norm_le_three_mul_proximity
         _ ≤ 3 * (C * (Real.log 2 + Real.log ‖w‖)) := by gcongr
         _ = 3 * C * Real.log 2 + 3 * C * Real.log ‖w‖ := by ring
         _ ≤ 3 * C * Real.log 2 + ⌈3 * C⌉₊ * Real.log ‖w‖ := by
