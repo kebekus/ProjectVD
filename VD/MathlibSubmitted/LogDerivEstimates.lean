@@ -118,7 +118,7 @@ theorem circleAverage_mono_codiscreteWithin {f₁ f₂ : ℂ → ℝ} {c : ℂ} 
   gcongr
   exact intervalIntegral.integral_mono_ae_restrict (by positivity) hf₁ hf₂
     (ae_restrict_le_codiscreteWithin measurableSet_Icc
-      (codiscreteWithin_mono (subset_univ _) (circleMap_preimage_codiscrete hR h)))
+      (codiscreteWithin_mono (subset_univ _) (tendsto_circleMap_codiscrete_codiscreteWithin hR h)))
 
 /-!
 ## Functions with Locally Finite Support

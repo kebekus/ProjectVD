@@ -201,7 +201,7 @@ theorem proximity_isBigO_one_iff_exists_eq_const (h₁f : AnalyticOnNhd ℂ f un
           rw [Real.norm_of_nonneg (proximity_nonneg ‖2 * y‖)] at hmem
           linarith
     have hdiff : Differentiable ℂ f := fun x ↦ (h₁f x (mem_univ x)).differentiableAt
-    exact ⟨f 0, funext fun x ↦ hdiff.apply_eq_apply_of_bounded hbdd x 0⟩
+    exact ⟨f 0, funext fun x ↦ hdiff.isConst_of_isBounded hbdd x 0⟩
   · rintro ⟨c, hc⟩
     rw [hc, proximity_const]
     exact isBigO_const_const _ one_ne_zero atTop

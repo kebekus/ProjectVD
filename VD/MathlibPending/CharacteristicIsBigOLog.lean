@@ -153,7 +153,7 @@ theorem rational_iff_characteristic_isBigO_log {f : ℂ → ℂ} (hf : Meromorph
         rw [Polynomial.eval_pow, Polynomial.eval_sub, Polynomial.eval_X, Polynomial.eval_C,
           ← zpow_natCast, Int.toNat_of_nonneg (hnn u)]
       have hqdiv : divisor (fun z ↦ q.eval z) univ = (divisor f univ)⁻ := by
-        rw [hqeval]; exact Function.FactorizedRational.divisor hDfin
+        rw [hqeval]; exact Function.FactorizedRational.divisor_eq hDfin
       have hqmero : Meromorphic fun z ↦ q.eval z :=
         meromorphicOn_univ.1 (analyticOnNhd_polynomial q).meromorphicOn
       have hqmeroOn : MeromorphicOn (fun z ↦ q.eval z) univ := hqmero.meromorphicOn
